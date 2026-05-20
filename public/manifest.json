@@ -1,0 +1,16 @@
+{
+  "name": "FloodGuard Mozambique",
+  "short_name": "FloodGuard",
+  "description": "AI-assisted humanitarian early warning cockpit for Mozambique.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#020617",
+  "theme_color": "#0ea5e9",
+  "icons": [
+    {
+      "src": "/favicon.ico",
+      "sizes": "48x48",
+      "type": "image/x-icon"
+    }
+  ]
+}

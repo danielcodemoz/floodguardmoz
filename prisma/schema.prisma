@@ -1,0 +1,146 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+/// Client-stable id from localStorage (`floodguard-uid`)
+model User {
+  id               String              @id
+  displayName      String              @default("Community Member")
+  safeStatus       String              @default("UNKNOWN")
+  lastLat          Float?
+  lastLng          Float?
+  shareLocation    Boolean             @default(false)
+  emergencyContacts Json?
+  createdAt        DateTime            @default(now())
+  updatedAt        DateTime            @updatedAt
+  floodReports     FloodReport[]
+  blackoutReports  BlackoutReport[]
+  emergencyRequests EmergencyRequest[]
+  notifications    Notification[]
+  ownedGroups      FamilyGroup[]       @relation("GroupOwner")
+  familyMemberships FamilyMember[]
+}
+
+model FamilyGroup {
+  id         String         @id @default(cuid())
+  name       String
+  ownerId    String
+  owner      User           @relation("GroupOwner", fields: [ownerId], references: [id])
+  inviteCode String         @unique
+  createdAt  DateTime       @default(now())
+  members    FamilyMember[]
+}
+
+model FamilyMember {
+  id      String      @id @default(cuid())
+  groupId String
+  group   FamilyGroup @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  userId  String
+  user    User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([groupId, userId])
+}
+
+model Alert {
+  id        String    @id @default(cuid())
+  title     String
+  body      String
+  type      String
+  severity  String
+  province  String?
+  district  String?
+  lat       Float?
+  lng       Float?
+  active    Boolean   @default(true)
+  metadata  Json?
+  startsAt  DateTime?
+  endsAt    DateTime?
+  createdAt DateTime  @default(now())
+}
+
+model FloodReport {
+  id          String   @id @default(cuid())
+  userId      String?
+  user        User?    @relation(fields: [userId], references: [id])
+  category    String
+  title       String
+  description String
+  severity    String
+  lat         Float
+  lng         Float
+  photoUrl    String?
+  createdAt   DateTime @default(now())
+}
+
+model BlackoutReport {
+  id               String   @id @default(cuid())
+  userId           String?
+  user             User?    @relation(fields: [userId], references: [id])
+  description      String
+  severity         String?
+  lat              Float
+  lng              Float
+  estimatedRestore String?
+  createdAt        DateTime @default(now())
+}
+
+model EmergencyRequest {
+  id        String   @id @default(cuid())
+  userId    String?
+  user      User?    @relation(fields: [userId], references: [id])
+  lat       Float
+  lng       Float
+  status    String   @default("OPEN")
+  notes     String?
+  createdAt DateTime @default(now())
+}
+
+model SafeZone {
+  id          String @id @default(cuid())
+  name        String
+  province    String
+  lat         Float
+  lng         Float
+  radiusKm    Float?
+  description String?
+}
+
+model Shelter {
+  id             String @id @default(cuid())
+  name           String
+  province       String
+  lat            Float
+  lng            Float
+  capacity       Int
+  occupied       Int    @default(0)
+  accessibility  String?
+  hospital       Boolean @default(false)
+}
+
+model WeatherData {
+  id             String   @id @default(cuid())
+  province       String
+  district       String?
+  recordedAt     DateTime @default(now())
+  temperature    Float
+  humidity       Float
+  rainfallMm     Float
+  windSpeed      Float
+  lightningProb  Float    @default(0)
+}
+
+model Notification {
+  id        String   @id @default(cuid())
+  userId    String?
+  user      User?    @relation(fields: [userId], references: [id])
+  title     String
+  body      String
+  read      Boolean  @default(false)
+  channel   String   @default("in_app")
+  createdAt DateTime @default(now())
+}

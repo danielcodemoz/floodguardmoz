@@ -1,36 +1,84 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# FloodGuard Mozambique
 
-## Getting Started
+Humanitarian-grade Next.js cockpit blending flood synthesis, cyclone rehearsals, electricity disruption modeling, multilingual AI assistance (Groq optional), SQLite persistence, and Leaflet GIS overlays tuned for Mozambique corridors.
 
-First, run the development server:
+## Click-to-open workflow
 
 ```bash
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Visit `http://localhost:3000`.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+- Requires **Node.js 18+** (`npm install` restores dependencies locally — typical footprint ~380 MB inside `node_modules`).
+- SQLite ships via Prisma (`DATABASE_URL=file:./dev.db`). Run `npm run db:reset` anytime to rebuild demo telemetry from [`prisma/seed.ts`](prisma/seed.ts).
+- Duplicate `.env.example` → `.env` and optionally add `GROQ_API_KEY` from [Groq Console](https://console.groq.com). Without the key the assistant gracefully falls back to multilingual canned replies.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Featured stacks
 
-## Learn More
+- **Frontend**: Next.js 15 · React 19 · Tailwind CSS v4 · Radix primitives · Framer Motion · Recharts · Leaflet/OSM · Lucide · Sonner.
+- **Backend**: Route handlers · Prisma ORM · SQLite file DB · streamed Groq completions (`llama-3.3-70b-versatile`).
+- **Offline**: Lightweight [`public/sw.js`](public/sw.js) precaches `/`, `/offline`, `/education`, `/dashboard`.
 
-To learn more about Next.js, take a look at the following resources:
+## Deployment notes
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+Run `npm run build` then `npm start` for production bundles. Configure persistent storage if expecting heavy `/public/uploads` usage.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Folder size & transferring the project
 
-## Deploy on Vercel
+The app source is **~130 files**. If you see **5,000+ files** or **1+ GB**, almost all of that is **regeneratable**:
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+| Folder | Typical size | Safe to delete? | Restore with |
+|--------|--------------|-----------------|--------------|
+| `node_modules/` | ~900 MB, ~45k files | Yes (before copying) | `npm install` |
+| `.next/` | ~650 MB (after build) | Yes | `npm run dev` or `npm run build` |
+| `prisma/dev.db` | small | Yes (demo data) | `npm run db:reset` |
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+**Do not copy** `node_modules` or `.next` to a USB stick or another PC — copy the project without them.
+
+### Quick cleanup (keeps dependencies)
+
+```powershell
+npm run clean
+```
+
+Removes `.next` and other caches. Run `npm run dev` afterward.
+
+### Full cleanup (smallest folder on disk)
+
+```powershell
+npm run clean:full
+npm install
+npm run db:reset
+npm run dev
+```
+
+### Create a small ZIP for transfer (developers)
+
+```powershell
+npm run pack
+```
+
+Writes `floodguard-mozambique-YYYYMMDD-HHmm.zip` next to the project folder (~few MB). On the new machine: unzip → `npm install` → `npm run db:reset` → `npm run dev`.
+
+## Students: click to open (no install)
+
+**Best for classrooms:** see **[docs/TEACHER-DISTRIBUTION.md](docs/TEACHER-DISTRIBUTION.md)**.
+
+| Approach | Student experience |
+|----------|-------------------|
+| **Online link** | Open `https://…` in the browser (you deploy once on Vercel) |
+| **Student kit** | Unzip folder → double-click **`OPEN WEBSITE.bat`** |
+
+Build the offline kit on your PC:
+
+```powershell
+npm run build:student-kit
+```
+
+Send students the `dist\FloodGuard-Student` folder (zip it). They do not install Node or npm.
+
+---
+
+Crafted as a resilient rehearsal sandbox — validate against authoritative institutional forecasts before operational reliance.

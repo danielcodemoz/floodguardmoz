@@ -32,6 +32,11 @@ yarn-error.log*
 
 # env files (can opt-in for committing if needed)
 .env*
+!.env.example
+
+# local uploads from community reporting demo
+/public/uploads/*
+!/public/uploads/.gitkeep
 
 # vercel
 .vercel
@@ -39,3 +44,20 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# prisma local database (recreate with npm run db:reset)
+/prisma/dev.db
+/prisma/dev.db-journal
+
+# student portable kit output
+/dist/
+
+# caches / tooling
+.turbo
+.cache
+.eslintcache
+*.log
+
+# editor / OS
+Thumbs.db
+Desktop.ini

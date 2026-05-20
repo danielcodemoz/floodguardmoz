@@ -1,0 +1,133 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "properties": { "name": "Maputo City" },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [32.45, -25.98],
+            [32.74, -25.98],
+            [32.74, -25.42],
+            [32.45, -25.42],
+            [32.45, -25.98]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": { "name": "Gaza" },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [32.5, -25.55],
+            [34.9, -25.55],
+            [34.9, -23.0],
+            [32.5, -23.0],
+            [32.5, -25.55]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": { "name": "Inhambane" },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [34.1, -24.9],
+            [35.9, -24.9],
+            [35.9, -21.6],
+            [34.1, -21.6],
+            [34.1, -24.9]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": { "name": "Sofala" },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [34.2, -21.5],
+            [35.95, -21.5],
+            [35.95, -18.9],
+            [34.2, -18.9],
+            [34.2, -21.5]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": { "name": "Manica" },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [32.8, -19.95],
+            [34.95, -19.95],
+            [34.95, -18.35],
+            [32.8, -18.35],
+            [32.8, -19.95]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": { "name": "Zambézia" },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [36.5, -17.95],
+            [39.05, -17.95],
+            [39.05, -15.05],
+            [36.5, -15.05],
+            [36.5, -17.95]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": { "name": "Nampula" },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [38.85, -15.85],
+            [41.05, -15.85],
+            [41.05, -13.95],
+            [38.85, -13.95],
+            [38.85, -15.85]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": { "name": "Cabo Delgado" },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [39.65, -13.65],
+            [41.05, -13.65],
+            [41.05, -10.35],
+            [39.65, -10.35],
+            [39.65, -13.65]
+          ]
+        ]
+      }
+    }
+  ]
+}
