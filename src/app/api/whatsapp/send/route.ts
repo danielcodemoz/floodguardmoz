@@ -1,4 +1,6 @@
 import { NextResponse } from "next/server";
+import { formatBrandTitle } from "@/lib/brand-display";
+import { getBrandSettings } from "@/lib/brand-settings";
 import { formatAlertForWhatsApp, isWhatsAppConfigured, sendWhatsAppText } from "@/lib/whatsapp";
 
 export async function GET() {
@@ -21,6 +23,8 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: "Missing recipient (to)" }, { status: 400 });
     }
 
+    const brand = await getBrandSettings();
+    const appName = formatBrandTitle(brand);
     const text =
       body.message?.trim() ||
       (body.title
@@ -28,6 +32,7 @@ export async function POST(req: Request) {
             body.title,
             (body as { body?: string }).body ?? "",
             body.severity ?? "info",
+            appName,
           )
         : "");
 

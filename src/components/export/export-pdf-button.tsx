@@ -5,29 +5,35 @@ import { FileDown, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
+import { formatBrandTitle } from "@/lib/brand-display";
 import { downloadPagePdf } from "@/lib/pdf-export";
+import { useBrand } from "@/hooks/use-brand";
 import { useLocale } from "@/hooks/use-locale";
 import { t } from "@/lib/i18n";
 import { getCurrentExportPayload, useCurrentExportPayload } from "@/hooks/use-page-export";
 
 export function ExportPdfButton({ className }: { className?: string }) {
   const { locale } = useLocale();
+  const brand = useBrand();
   const payload = useCurrentExportPayload();
   const [busy, setBusy] = useState(false);
 
   async function onExport() {
     const live = getCurrentExportPayload() ?? payload;
+    const withBrand = live
+      ? { ...live, appName: live.appName ?? formatBrandTitle(brand) }
+      : null;
     if (
-      !live ||
-      !live.sections.length ||
-      live.sections.every((s) => !(s.lines?.length || s.table?.rows.length))
+      !withBrand ||
+      !withBrand.sections.length ||
+      withBrand.sections.every((s) => !(s.lines?.length || s.table?.rows.length))
     ) {
       toast.message(t("export", "noData", locale));
       return;
     }
     setBusy(true);
     try {
-      await downloadPagePdf(live);
+      await downloadPagePdf(withBrand);
       toast.success(t("export", "exported", locale));
     } catch (err) {
       console.error("PDF export failed", err);

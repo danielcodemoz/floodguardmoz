@@ -85,6 +85,11 @@ export function verifyWhatsAppWebhook(
 }
 
 /** Format an emergency bulletin for WhatsApp. */
-export function formatAlertForWhatsApp(title: string, body: string, severity: string): string {
-  return `🚨 *FloodGuard Mozambique*\n*${title}*\n\n${body}\n\n_Severity: ${severity}_`;
+export function formatAlertForWhatsApp(
+  title: string,
+  body: string,
+  severity: string,
+  appName = "FloodGuard Mozambique",
+): string {
+  return `🚨 *${appName}*\n*${title}*\n\n${body}\n\n_Severity: ${severity}_`;
 }

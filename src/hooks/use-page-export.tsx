@@ -1,7 +1,9 @@
 "use client";
 
 import { useEffect, useSyncExternalStore, type ReactNode } from "react";
+import { formatBrandTitle } from "@/lib/brand-display";
 import type { PdfExportPayload } from "@/lib/pdf-export";
+import { useBrand } from "@/hooks/use-brand";
 
 type Listener = () => void;
 
@@ -34,10 +36,13 @@ export function PageExportProvider({ children }: { children: ReactNode }) {
 
 /** Register the current page's export payload. Safe to call repeatedly. */
 export function usePageExport(payload: PdfExportPayload | null) {
-  const key = payload ? stableKey(payload) : "";
+  const { brandPrimary, brandSecondary } = useBrand();
+  const appName = formatBrandTitle({ brandPrimary, brandSecondary });
+  const enriched = payload ? { ...payload, appName } : null;
+  const key = enriched ? stableKey(enriched) : "";
 
   useEffect(() => {
-    currentPayload = payload;
+    currentPayload = enriched;
     emit();
     return () => {
       currentPayload = null;
@@ -68,5 +73,5 @@ function stableKey(payload: PdfExportPayload): string {
     .join("\n");
   const captures =
     payload.imageCaptures?.map((c) => `${c.selector}|${c.caption ?? ""}`).join(";") ?? "";
-  return `${payload.pageTitle}::${payload.subtitle ?? ""}::${sections}::${captures}`;
+  return `${payload.appName ?? ""}::${payload.pageTitle}::${payload.subtitle ?? ""}::${sections}::${captures}`;
 }

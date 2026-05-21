@@ -18,6 +18,8 @@ import { useLocale } from "@/hooks/use-locale";
 import { t } from "@/lib/i18n";
 import { severityBadgeVariant, severityLabel } from "@/lib/severity";
 import { translateAlertBody, translateAlertTitle } from "@/lib/translate-content";
+import { formatBrandTitle } from "@/lib/brand-display";
+import { useBrand } from "@/hooks/use-brand";
 import { fetchJsonCached } from "@/lib/client-fetch";
 
 type AlertLite = {
@@ -30,6 +32,7 @@ type AlertLite = {
 
 export function NotificationBell() {
   const { locale } = useLocale();
+  const brand = useBrand();
   const [items, setItems] = useState<AlertLite[]>([]);
 
   const refresh = useCallback(async () => {
@@ -50,7 +53,7 @@ export function NotificationBell() {
   async function simulateSms() {
     toast.success(t("notifications", "smsToast", locale));
     if ("Notification" in window && Notification.permission === "granted") {
-      new Notification("FloodGuard Mozambique", {
+      new Notification(formatBrandTitle(brand), {
         body: t("notifications", "smsBody", locale),
       });
     } else if ("Notification" in window && Notification.permission !== "denied") {

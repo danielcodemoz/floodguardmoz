@@ -21,6 +21,8 @@ export type PdfImageCapture = {
   maxWidth?: number;
 };
 
+import { DEFAULT_BRAND, formatBrandTitle } from "@/lib/brand-display";
+
 export type PdfExportPayload = {
   appName?: string;
   pageTitle: string;
@@ -146,7 +148,7 @@ export async function downloadPagePdf(payload: PdfExportPayload): Promise<void> 
   const contentW = pageW - margin * 2;
   let y = margin;
 
-  const appName = payload.appName ?? "FloodGuard Mozambique";
+  const appName = payload.appName ?? formatBrandTitle(DEFAULT_BRAND);
   const generated = new Date().toLocaleString();
 
   function ensureSpace(needed: number) {

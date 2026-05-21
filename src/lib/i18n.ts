@@ -541,9 +541,9 @@ export const messages = {
     publish: L("Send bulletin", "Enviar boletim", "Rhumela"),
     brandingTitle: L("Logo text", "Texto do logótipo", "Marito ya xifaniso"),
     brandingDesc: L(
-      "Updates the header and sidebar logo everywhere in the app.",
-      "Atualiza o logótipo no cabeçalho e menu lateral em toda a aplicação.",
-      "Yi cinca xifaniso eka header na sidebar eka app hinkwayo.",
+      "Updates the logo in the header, sidebar, PDF exports, browser tab, and notifications.",
+      "Atualiza o logótipo no cabeçalho, menu, exportações PDF, separador do navegador e notificações.",
+      "Yi cinca xifaniso eka header, sidebar, PDF, browser tab ni switsundzuxo.",
     ),
     brandPrimaryLabel: L("Primary word (highlighted)", "Palavra principal (destaque)", "Rito ro kombisiwa"),
     brandSecondaryLabel: L("Secondary word", "Palavra secundária", "Rito ro landzela"),

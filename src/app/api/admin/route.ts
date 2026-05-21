@@ -1,4 +1,6 @@
 import { NextResponse } from "next/server";
+import { formatBrandTitle } from "@/lib/brand-display";
+import { getBrandSettings } from "@/lib/brand-settings";
 import { prisma } from "@/lib/prisma";
 import { formatAlertForWhatsApp, isWhatsAppConfigured, sendWhatsAppText } from "@/lib/whatsapp";
 
@@ -25,10 +27,12 @@ export async function POST(req: Request) {
 
     let whatsapp: { sent: boolean; messageId?: string; error?: string } | undefined;
     if (body.whatsappTo && isWhatsAppConfigured()) {
+      const brand = await getBrandSettings();
       const text = formatAlertForWhatsApp(
         body.title,
         body.body,
         body.severity ?? "info",
+        formatBrandTitle(brand),
       );
       const result = await sendWhatsAppText(body.whatsappTo, text);
       whatsapp = result.ok

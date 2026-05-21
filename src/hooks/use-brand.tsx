@@ -9,7 +9,7 @@ import {
   useState,
   type ReactNode,
 } from "react";
-import { DEFAULT_BRAND, type BrandSettings } from "@/lib/brand-settings";
+import { DEFAULT_BRAND, type BrandSettings } from "@/lib/brand-display";
 import { fetchJsonCached, invalidateFetchCache } from "@/lib/client-fetch";
 
 type BrandContextValue = BrandSettings & {

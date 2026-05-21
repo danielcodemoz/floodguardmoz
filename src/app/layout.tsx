@@ -2,6 +2,8 @@ import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import { Providers } from "@/components/providers";
+import { formatBrandTitle } from "@/lib/brand-display";
+import { getBrandSettings } from "@/lib/brand-settings";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -13,18 +15,23 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
 });
 
-export const metadata: Metadata = {
-  title: {
-    default: "FloodGuard Mozambique",
-    template: "%s · FloodGuard Mozambique",
-  },
-  description:
-    "AI-assisted flood prediction, cyclone monitoring, electricity outage intelligence, and humanitarian coordination tuned for Mozambique.",
-  manifest: "/manifest.json",
-  icons: {
-    icon: "/favicon.ico",
-  },
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const brand = await getBrandSettings();
+  const appName = formatBrandTitle(brand);
+  return {
+    title: {
+      default: appName,
+      template: `%s · ${appName}`,
+    },
+    description:
+      "AI-assisted flood prediction, cyclone monitoring, electricity outage intelligence, and humanitarian coordination tuned for Mozambique.",
+    applicationName: appName,
+    appleWebApp: { title: appName },
+    icons: {
+      icon: "/favicon.ico",
+    },
+  };
+}
 
 export const viewport: Viewport = {
   themeColor: "#0284c7",

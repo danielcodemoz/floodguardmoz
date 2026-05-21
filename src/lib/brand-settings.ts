@@ -1,5 +1,8 @@
 import { Prisma } from "@prisma/client";
+import { DEFAULT_BRAND, type BrandSettings } from "@/lib/brand-display";
 import { prisma } from "@/lib/prisma";
+
+export { DEFAULT_BRAND, type BrandSettings } from "@/lib/brand-display";
 
 export const APP_CONFIG_ID = "default";
 
@@ -45,16 +48,6 @@ export function brandSettingsErrorMessage(error: unknown): string {
   }
   return "Failed to save brand settings";
 }
-
-export const DEFAULT_BRAND = {
-  brandPrimary: "FloodGuard",
-  brandSecondary: "Mozambique",
-} as const;
-
-export type BrandSettings = {
-  brandPrimary: string;
-  brandSecondary: string;
-};
 
 export function normalizeBrandInput(
   primary: unknown,
