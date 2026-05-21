@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import {
+  brandSettingsErrorMessage,
   getBrandSettings,
   normalizeBrandInput,
   updateBrandSettings,
@@ -11,7 +12,7 @@ export async function GET() {
     return NextResponse.json(brand);
   } catch (error) {
     console.error(error);
-    return NextResponse.json({ error: "Failed to load brand settings" }, { status: 500 });
+    return NextResponse.json({ error: brandSettingsErrorMessage(error) }, { status: 500 });
   }
 }
 
@@ -26,6 +27,6 @@ export async function PATCH(req: Request) {
     return NextResponse.json(brand);
   } catch (error) {
     console.error(error);
-    return NextResponse.json({ error: "Failed to save brand settings" }, { status: 500 });
+    return NextResponse.json({ error: brandSettingsErrorMessage(error) }, { status: 500 });
   }
 }

@@ -12,7 +12,7 @@ npm run dev
 Visit `http://localhost:3000`.
 
 - Requires **Node.js 18+** (`npm install` restores dependencies locally — typical footprint ~380 MB inside `node_modules`).
-- SQLite ships via Prisma (`DATABASE_URL=file:./dev.db`). Run `npm run db:reset` anytime to rebuild demo telemetry from [`prisma/seed.ts`](prisma/seed.ts).
+- SQLite ships via Prisma (`DATABASE_URL=file:./prisma/dev.db`). Run `npm run db:reset` anytime to rebuild demo telemetry from [`prisma/seed.ts`](prisma/seed.ts).
 - Duplicate `.env.example` → `.env` and optionally add `GROQ_API_KEY` from [Groq Console](https://console.groq.com). Without the key the assistant gracefully falls back to multilingual canned replies.
 
 ## Featured stacks

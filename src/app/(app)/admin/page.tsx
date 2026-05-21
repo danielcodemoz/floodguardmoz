@@ -124,7 +124,8 @@ export default function AdminPage() {
         }),
       });
       if (!res.ok) {
-        toast.error(t("admin", "brandSaveFail", locale));
+        const err = (await res.json().catch(() => ({}))) as { error?: string };
+        toast.error(err.error ?? t("admin", "brandSaveFail", locale));
         return;
       }
       const json = (await res.json()) as { brandPrimary: string; brandSecondary: string };
