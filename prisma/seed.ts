@@ -12,6 +12,12 @@ const cities = [
 ];
 
 async function main() {
+  await prisma.appConfig.upsert({
+    where: { id: "default" },
+    create: { id: "default", brandPrimary: "FloodGuard", brandSecondary: "Mozambique" },
+    update: {},
+  });
+
   await prisma.notification.deleteMany();
   await prisma.familyMember.deleteMany();
   await prisma.familyGroup.deleteMany();

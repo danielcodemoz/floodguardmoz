@@ -2,7 +2,7 @@
 
 import { FormEvent, useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
-import { ShieldAlert } from "lucide-react";
+import { Palette, ShieldAlert } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -16,6 +16,8 @@ import { usePageExport } from "@/hooks/use-page-export";
 import { fetchJsonCached, invalidateFetchCache } from "@/lib/client-fetch";
 import { buildExportPayload } from "@/lib/page-export-builders";
 import { routeLabelFromPath, t } from "@/lib/i18n";
+import { DEFAULT_BRAND } from "@/lib/brand-settings";
+import { invalidateBrandCache, useBrand } from "@/hooks/use-brand";
 
 type AdminPayload = {
   pendingReports: Array<{ id: string; title: string; severity: string }>;
@@ -25,9 +27,13 @@ type AdminPayload = {
 
 export default function AdminPage() {
   const { locale } = useLocale();
+  const { brandPrimary, brandSecondary, setLocal, refresh: refreshBrand } = useBrand();
   const [data, setData] = useState<AdminPayload | null>(null);
   const [severity, setSeverity] = useState("info");
   const [type, setType] = useState("broadcast");
+  const [logoPrimary, setLogoPrimary] = useState(brandPrimary);
+  const [logoSecondary, setLogoSecondary] = useState(brandSecondary);
+  const [savingLogo, setSavingLogo] = useState(false);
 
   async function refresh() {
     setData(await fetchJsonCached<AdminPayload>("/api/admin"));
@@ -36,6 +42,11 @@ export default function AdminPage() {
   useEffect(() => {
     void refresh();
   }, []);
+
+  useEffect(() => {
+    setLogoPrimary(brandPrimary);
+    setLogoSecondary(brandSecondary);
+  }, [brandPrimary, brandSecondary]);
 
   const exportPayload = useMemo(
     () =>
@@ -100,6 +111,34 @@ export default function AdminPage() {
     void refresh();
   }
 
+  async function saveBrand(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    setSavingLogo(true);
+    try {
+      const res = await fetch("/api/settings/brand", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          brandPrimary: logoPrimary,
+          brandSecondary: logoSecondary,
+        }),
+      });
+      if (!res.ok) {
+        toast.error(t("admin", "brandSaveFail", locale));
+        return;
+      }
+      const json = (await res.json()) as { brandPrimary: string; brandSecondary: string };
+      setLocal(json);
+      invalidateBrandCache();
+      await refreshBrand();
+      toast.success(t("admin", "brandSaved", locale));
+    } catch {
+      toast.error(t("admin", "brandSaveFail", locale));
+    } finally {
+      setSavingLogo(false);
+    }
+  }
+
   return (
     <div className="mx-auto flex max-w-6xl flex-col gap-6 pb-16">
       <Card className="border-border shadow-sm">
@@ -118,6 +157,7 @@ export default function AdminPage() {
       <Tabs defaultValue="broadcast">
         <TabsList>
           <TabsTrigger value="broadcast">{t("admin", "tabBroadcast", locale)}</TabsTrigger>
+          <TabsTrigger value="branding">{t("admin", "tabBranding", locale)}</TabsTrigger>
           <TabsTrigger value="queues">{t("admin", "tabQueues", locale)}</TabsTrigger>
         </TabsList>
         <TabsContent value="broadcast">
@@ -173,8 +213,59 @@ export default function AdminPage() {
                   <Input id="whatsapp" name="whatsapp" placeholder="+25884..." />
                   <p className="text-xs text-muted-foreground">{t("admin", "whatsappHint", locale)}</p>
                 </div>
-                <Button type="submit" className="md:col-span-2">
+                <Button type="submit" size="sm" className="w-fit md:col-span-2">
                   {t("admin", "publish", locale)}
+                </Button>
+              </form>
+            </CardContent>
+          </Card>
+        </TabsContent>
+        <TabsContent value="branding">
+          <Card className="border-border shadow-sm">
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2 text-lg">
+                <Palette className="h-5 w-5 text-primary" />
+                {t("admin", "brandingTitle", locale)}
+              </CardTitle>
+              <CardDescription>{t("admin", "brandingDesc", locale)}</CardDescription>
+            </CardHeader>
+            <CardContent>
+              <form className="grid max-w-lg gap-4" onSubmit={(event) => void saveBrand(event)}>
+                <div className="space-y-2">
+                  <Label htmlFor="brandPrimary">{t("admin", "brandPrimaryLabel", locale)}</Label>
+                  <Input
+                    id="brandPrimary"
+                    value={logoPrimary}
+                    onChange={(e) => setLogoPrimary(e.target.value)}
+                    required
+                    maxLength={48}
+                    placeholder={DEFAULT_BRAND.brandPrimary}
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="brandSecondary">{t("admin", "brandSecondaryLabel", locale)}</Label>
+                  <Input
+                    id="brandSecondary"
+                    value={logoSecondary}
+                    onChange={(e) => setLogoSecondary(e.target.value)}
+                    required
+                    maxLength={48}
+                    placeholder={DEFAULT_BRAND.brandSecondary}
+                  />
+                </div>
+                <div className="rounded-lg border border-border bg-muted/30 px-4 py-3">
+                  <p className="mb-2 text-xs font-medium uppercase tracking-wide text-muted-foreground">
+                    {t("admin", "brandPreview", locale)}
+                  </p>
+                  <p className="text-lg leading-tight">
+                    <span className="font-bold text-primary">{logoPrimary || DEFAULT_BRAND.brandPrimary}</span>{" "}
+                    <span className="font-semibold text-foreground">
+                      {logoSecondary || DEFAULT_BRAND.brandSecondary}
+                    </span>
+                  </p>
+                </div>
+                <Button type="submit" size="sm" className="w-fit" disabled={savingLogo}>
+                  {t("admin", "brandSave", locale)}
                 </Button>
               </form>
             </CardContent>

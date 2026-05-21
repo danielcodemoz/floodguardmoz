@@ -1,7 +1,10 @@
+"use client";
+
 import Link from "next/link";
 import { CloudRain } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { MozambiqueFlag } from "@/components/brand/mozambique-flag";
+import { useBrand } from "@/hooks/use-brand";
 
 type BrandMarkProps = {
   className?: string;
@@ -18,6 +21,9 @@ export function BrandMark({
   iconOnly = false,
   onDark = false,
 }: BrandMarkProps) {
+  const { brandPrimary, brandSecondary } = useBrand();
+  const fullTitle = `${brandPrimary} ${brandSecondary}`;
+
   const content = (
     <div className={cn("flex items-center gap-2.5", iconOnly && "justify-center gap-0", className)}>
       <div
@@ -25,7 +31,7 @@ export function BrandMark({
           "flex shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-sky-500 to-cyan-600 shadow-md shadow-sky-500/30",
           compact || iconOnly ? "h-9 w-9" : "h-10 w-10",
         )}
-        title={iconOnly ? "FloodGuard Mozambique" : undefined}
+        title={iconOnly ? fullTitle : undefined}
       >
         <CloudRain className="h-5 w-5 text-white" strokeWidth={2.25} />
       </div>
@@ -33,8 +39,10 @@ export function BrandMark({
         <>
           <MozambiqueFlag className={compact ? "h-5" : "h-6"} />
           <div className={cn("leading-tight", compact ? "text-sm" : "text-lg")}>
-            <span className={cn("font-bold", onDark ? "text-sky-300" : "text-primary")}>FloodGuard</span>{" "}
-            <span className={cn("font-semibold", onDark ? "text-slate-200" : "text-foreground")}>Mozambique</span>
+            <span className={cn("font-bold", onDark ? "text-sky-300" : "text-primary")}>{brandPrimary}</span>{" "}
+            <span className={cn("font-semibold", onDark ? "text-slate-200" : "text-foreground")}>
+              {brandSecondary}
+            </span>
           </div>
         </>
       )}

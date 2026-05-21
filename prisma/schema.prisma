@@ -144,3 +144,11 @@ model Notification {
   channel   String   @default("in_app")
   createdAt DateTime @default(now())
 }
+
+/// Singleton row (`id` = "default") for site-wide branding edited in Admin.
+model AppConfig {
+  id             String   @id @default("default")
+  brandPrimary   String   @default("FloodGuard")
+  brandSecondary String   @default("Mozambique")
+  updatedAt      DateTime @updatedAt
+}
