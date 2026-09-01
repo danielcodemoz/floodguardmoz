@@ -6,12 +6,10 @@
   <script>
     (function () {
       try {
-        var s = localStorage.getItem("dm-labs-theme");
-        var t = (s === "light" || s === "dark") ? s :
-          (window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark");
-        document.documentElement.setAttribute("data-theme", t);
+        var t = localStorage.getItem("dm-labs-theme") || "light";
+        document.documentElement.setAttribute("data-theme", t === "dark" ? "dark" : "light");
       } catch (e) {
-        document.documentElement.setAttribute("data-theme", "dark");
+        document.documentElement.setAttribute("data-theme", "light");
       }
     })();
   </script>
@@ -43,15 +41,19 @@
     html { color-scheme: dark; }
     html[data-theme="light"] {
       color-scheme: light;
-      --bg: #F6F3EC;
+      --bg: #F7F8FA;
       --panel: #FFFFFF;
-      --line: rgba(0, 0, 0, 0.08);
-      --text: #1A2233;
-      --muted: #5C6B80;
-      --cyan: #0e7a86;
+      --line: #E2E8F0;
+      --text: #0F172A;
+      --muted: #475569;
+      --cyan: #0F766E;
+      --gold: #0F766E;
+      --accent: #0F766E;
+      --accent-dim: rgba(15, 118, 110, 0.12);
       --input: #FFFFFF;
       --header: #FFFFFF;
-      --alert-bg: #F3EEE4;
+      --on-accent: #FFFFFF;
+      --alert-bg: #F1F5F9;
     }
     * { box-sizing: border-box; }
     html, body { margin: 0; padding: 0; background: var(--bg); color: var(--text); font-family: "IBM Plex Sans", system-ui, sans-serif; min-height: 100vh; }
@@ -59,6 +61,34 @@
     #wx {
       position: fixed; inset: 0; width: 100%; height: 100%;
       pointer-events: none; z-index: 0;
+    }
+    #day-sky {
+      display: none;
+      position: fixed; inset: 0; z-index: 0; pointer-events: none;
+      overflow: hidden;
+      background: linear-gradient(180deg, #7EC8E3 0%, #C5E4F5 42%, #F7F8FA 100%);
+    }
+    html[data-theme="light"] #day-sky { display: block; }
+    html[data-theme="dark"] #day-sky { display: none; }
+    .cloud {
+      position: absolute;
+      background: #fff;
+      border-radius: 999px;
+      opacity: 0.9;
+      filter: drop-shadow(22px 8px 0 #fff) drop-shadow(-20px 10px 0 #fff) drop-shadow(10px -12px 0 #fff);
+      animation: drift 56s linear infinite;
+    }
+    .cloud.c1 { width: 90px; height: 34px; top: 8%; left: -20%; animation-duration: 52s; }
+    .cloud.c2 { width: 70px; height: 26px; top: 18%; left: -35%; animation-duration: 68s; animation-delay: -18s; }
+    .cloud.c3 { width: 110px; height: 38px; top: 12%; left: -10%; animation-duration: 60s; animation-delay: -32s; }
+    @keyframes drift {
+      from { transform: translateX(-20vw); }
+      to { transform: translateX(120vw); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .cloud { animation: none; left: 15%; }
+      .cloud.c2 { left: 48%; }
+      .cloud.c3 { left: 72%; }
     }
     .layer { position: relative; z-index: 1; }
     a { color: var(--cyan); text-decoration: none; }
@@ -128,6 +158,7 @@
   </style>
 </head>
 <body>
+  <div id="day-sky" aria-hidden="true"><div class="cloud c1"></div><div class="cloud c2"></div><div class="cloud c3"></div></div>
   <canvas id="wx" aria-hidden="true"></canvas>
   <header class="layer">
     <div class="brand">FloodGuard <span>MOZ</span> · Labs</div>
@@ -258,14 +289,18 @@
       var TYPE_LABEL = { cheia: "CHEIA", ciclone: "CICLONE", vento: "VENTO", energia: "ENERGIA" };
       var RISK_LABEL = { alto: "Alto", moderado: "Moderado", vigilancia: "Vigilância" };
 
-      function weatherMode() {
-        var p1storm = state.alerts.some(function (a) {
+      function isLightTheme() {
+        return document.documentElement.getAttribute("data-theme") !== "dark";
+      }
+      function hasP1Storm() {
+        return state.alerts.some(function (a) {
           return a.level === "P1" && (a.type === "cheia" || a.type === "ciclone");
         });
-        var allVig = state.provinces.length && state.provinces.every(function (p) { return p.risk === "vigilancia"; });
-        if (p1storm) return "rain";
-        if (allVig) return "sun";
-        return "mix";
+      }
+      function weatherMode() {
+        /* Rain only in dark mode when P1 flood/cyclone alerts exist. */
+        if (isLightTheme() || !hasP1Storm()) return "day";
+        return "rain";
       }
 
       function renderKpis() {
@@ -283,11 +318,10 @@
         if (p1 > 0) op.innerHTML = '<span class="dot bg-crit"></span>ESTADO CRÍTICO · DADOS DE DEMONSTRAÇÃO';
         else if (alto > 0) op.innerHTML = '<span class="dot bg-warn"></span>ESTADO DE ATENÇÃO · DADOS DE DEMONSTRAÇÃO';
         else op.innerHTML = '<span class="dot bg-ok"></span>VIGILÂNCIA · DADOS DE DEMONSTRAÇÃO';
-        var titles = { rain: "Chuva e tempestade", sun: "Céu de verão", mix: "Céu misto" };
+        var titles = { rain: "Chuva e tempestade", day: "Céu de dia" };
         var texts = {
-          rain: "Há alerta P1 de cheia ou ciclone. A cena de fundo simula precipitação (pausa se prefers-reduced-motion).",
-          sun: "Todas as províncias em vigilância. Partículas de verão no fundo.",
-          mix: "Risco misto: chuva ligeira e partículas de sol."
+          rain: "Há alerta P1 de cheia ou ciclone no modo escuro. A cena de fundo simula precipitação (pausa se prefers-reduced-motion).",
+          day: "Cena diurna: sol e nuvens. A chuva só aparece no modo escuro quando há alerta P1 de cheia ou ciclone."
         };
         document.getElementById("sceneTitle").textContent = titles[mode];
         document.getElementById("sceneText").textContent = texts[mode];
@@ -397,78 +431,95 @@
       });
       document.getElementById("cancelEdit").addEventListener("click", resetForm);
 
-      /* Weather canvas */
+      /* Weather canvas: day scene in light; rain only in dark + P1 storm */
       var canvas = document.getElementById("wx");
       var ctx = canvas.getContext("2d");
-      var drops = [], motes = [], raf = 0, last = 0;
+      var drops = [], clouds = [], raf = 0;
       var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      var daySky = document.getElementById("day-sky");
       function resize() {
         canvas.width = window.innerWidth;
         canvas.height = window.innerHeight;
       }
       window.addEventListener("resize", resize);
       resize();
+      function syncDaySky(mode) {
+        if (daySky) daySky.style.display = (mode === "day" && isLightTheme()) ? "block" : "none";
+      }
       function resetParticles(mode) {
         drops = [];
-        motes = [];
-        var nRain = mode === "rain" ? 140 : (mode === "mix" ? 50 : 0);
-        var nSun = mode === "sun" ? 48 : (mode === "mix" ? 22 : 0);
-        for (var i = 0; i < nRain; i++) {
-          drops.push({
-            x: Math.random() * canvas.width,
-            y: Math.random() * canvas.height,
-            len: 10 + Math.random() * 14,
-            sp: 6 + Math.random() * 8
-          });
-        }
-        for (var j = 0; j < nSun; j++) {
-          motes.push({
-            x: Math.random() * canvas.width,
-            y: Math.random() * canvas.height,
-            r: 1.2 + Math.random() * 2.4,
-            vx: -0.15 + Math.random() * 0.3,
-            vy: -0.12 + Math.random() * 0.24,
-            a: 0.15 + Math.random() * 0.35
-          });
+        clouds = [];
+        if (mode === "rain") {
+          for (var i = 0; i < 140; i++) {
+            drops.push({
+              x: Math.random() * canvas.width,
+              y: Math.random() * canvas.height,
+              len: 10 + Math.random() * 14,
+              sp: 6 + Math.random() * 8
+            });
+          }
+        } else {
+          clouds = [
+            { x: canvas.width * 0.08, y: canvas.height * 0.10, s: 1.00, sp: 0.22 },
+            { x: canvas.width * 0.42, y: canvas.height * 0.18, s: 0.78, sp: 0.16 },
+            { x: canvas.width * 0.68, y: canvas.height * 0.08, s: 1.18, sp: 0.20 }
+          ];
         }
       }
+      function drawSun(light) {
+        var sx = canvas.width * 0.84, sy = canvas.height * 0.11;
+        var g = ctx.createRadialGradient(sx, sy, 8, sx, sy, light ? 200 : 260);
+        g.addColorStop(0, light ? "rgba(255,196,64,0.95)" : "rgba(212,175,55,0.28)");
+        g.addColorStop(0.4, light ? "rgba(255,214,110,0.35)" : "rgba(212,175,55,0.10)");
+        g.addColorStop(1, "rgba(0,0,0,0)");
+        ctx.fillStyle = g;
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        if (light) {
+          ctx.beginPath();
+          ctx.fillStyle = "#FBBF24";
+          ctx.arc(sx, sy, 26, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+      function drawCloud(c, light) {
+        var s = c.s;
+        ctx.fillStyle = light ? "rgba(255,255,255,0.88)" : "rgba(180,200,220,0.14)";
+        ctx.beginPath();
+        ctx.arc(c.x, c.y, 26 * s, 0, Math.PI * 2);
+        ctx.arc(c.x + 30 * s, c.y - 12 * s, 34 * s, 0, Math.PI * 2);
+        ctx.arc(c.x + 64 * s, c.y, 28 * s, 0, Math.PI * 2);
+        ctx.arc(c.x + 34 * s, c.y + 8 * s, 24 * s, 0, Math.PI * 2);
+        ctx.fill();
+      }
       var currentMode = "";
-      function frame(ts) {
+      function frame() {
         var mode = weatherMode();
-        if (mode !== currentMode) { currentMode = mode; resetParticles(mode); }
+        if (mode !== currentMode) { currentMode = mode; resetParticles(mode); syncDaySky(mode); }
         ctx.clearRect(0, 0, canvas.width, canvas.height);
-        var light = document.documentElement.getAttribute("data-theme") === "light";
-        if (mode === "sun" || mode === "mix") {
-          var g = ctx.createRadialGradient(canvas.width * 0.82, canvas.height * 0.12, 10, canvas.width * 0.82, canvas.height * 0.12, 280);
-          g.addColorStop(0, light ? "rgba(212,175,55,0.35)" : "rgba(212,175,55,0.22)");
-          g.addColorStop(1, "rgba(0,0,0,0)");
-          ctx.fillStyle = g;
-          ctx.fillRect(0, 0, canvas.width, canvas.height);
+        var light = isLightTheme();
+        if (mode === "day") {
+          drawSun(light);
         }
         if (reduce) { raf = requestAnimationFrame(frame); return; }
-        var rainColor = light ? "rgba(14,90,120,0.35)" : "rgba(160,200,230,0.35)";
-        ctx.strokeStyle = rainColor;
-        ctx.lineWidth = 1.2;
-        drops.forEach(function (d) {
-          ctx.beginPath();
-          ctx.moveTo(d.x, d.y);
-          ctx.lineTo(d.x + 2, d.y + d.len);
-          ctx.stroke();
-          d.y += d.sp;
-          d.x += 0.6;
-          if (d.y > canvas.height) { d.y = -20; d.x = Math.random() * canvas.width; }
-        });
-        motes.forEach(function (m) {
-          ctx.beginPath();
-          ctx.fillStyle = "rgba(212,175,55," + m.a + ")";
-          ctx.arc(m.x, m.y, m.r, 0, Math.PI * 2);
-          ctx.fill();
-          m.x += m.vx; m.y += m.vy;
-          if (m.x < 0) m.x = canvas.width;
-          if (m.x > canvas.width) m.x = 0;
-          if (m.y < 0) m.y = canvas.height;
-          if (m.y > canvas.height) m.y = 0;
-        });
+        if (mode === "rain") {
+          ctx.strokeStyle = "rgba(160,200,230,0.38)";
+          ctx.lineWidth = 1.2;
+          drops.forEach(function (d) {
+            ctx.beginPath();
+            ctx.moveTo(d.x, d.y);
+            ctx.lineTo(d.x + 2, d.y + d.len);
+            ctx.stroke();
+            d.y += d.sp;
+            d.x += 0.6;
+            if (d.y > canvas.height) { d.y = -20; d.x = Math.random() * canvas.width; }
+          });
+        } else {
+          clouds.forEach(function (c) {
+            drawCloud(c, light);
+            c.x += c.sp;
+            if (c.x > canvas.width + 80) c.x = -120;
+          });
+        }
         raf = requestAnimationFrame(frame);
       }
       raf = requestAnimationFrame(frame);
@@ -486,6 +537,7 @@
         var t = document.documentElement.getAttribute("data-theme") === "light" ? "light" : "dark";
         btn.innerHTML = t === "dark" ? SUN : MOON;
         btn.setAttribute("aria-label", t === "dark" ? "Modo claro" : "Modo escuro");
+        currentMode = "";
       }
       paintTheme();
       btn.addEventListener("click", function () {
