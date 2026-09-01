@@ -3,6 +3,18 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <script>
+    (function () {
+      try {
+        var s = localStorage.getItem("dm-labs-theme");
+        var t = (s === "light" || s === "dark") ? s :
+          (window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark");
+        document.documentElement.setAttribute("data-theme", t);
+      } catch (e) {
+        document.documentElement.setAttribute("data-theme", "dark");
+      }
+    })();
+  </script>
   <title>FloodGuard MOZ · Cockpit de cheias e ciclones</title>
   <meta name="description" content="Cockpit humanitário de cheias e ciclones para Moçambique — demo Labs de Daniel Marcos." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -12,7 +24,7 @@
     :root {
       --bg: #0b1014;
       --panel: #121a21;
-      --line: #243140;
+      --line: rgba(232, 238, 247, 0.08);
       --text: #e8eef4;
       --muted: #8ea0b3;
       --red: #e23b3b;
@@ -20,23 +32,56 @@
       --green: #3cb371;
       --blue: #3d8fd1;
       --cyan: #6ec8d4;
+      --gold: #D4AF37;
+      --accent: #D4AF37;
+      --accent-dim: rgba(212, 175, 55, 0.16);
+      --input: #0b1014;
+      --header: #0e151b;
+      --on-accent: #0B1220;
+      --alert-bg: #18222b;
+    }
+    html { color-scheme: dark; }
+    html[data-theme="light"] {
+      color-scheme: light;
+      --bg: #F6F3EC;
+      --panel: #FFFFFF;
+      --line: rgba(0, 0, 0, 0.08);
+      --text: #1A2233;
+      --muted: #5C6B80;
+      --cyan: #0e7a86;
+      --input: #FFFFFF;
+      --header: #FFFFFF;
+      --alert-bg: #F3EEE4;
     }
     * { box-sizing: border-box; }
-    html, body { margin: 0; padding: 0; background: var(--bg); color: var(--text); font-family: "IBM Plex Sans", system-ui, sans-serif; }
+    html, body { margin: 0; padding: 0; background: var(--bg); color: var(--text); font-family: "IBM Plex Sans", system-ui, sans-serif; min-height: 100vh; }
+    body { display: flex; flex-direction: column; position: relative; }
+    #wx {
+      position: fixed; inset: 0; width: 100%; height: 100%;
+      pointer-events: none; z-index: 0;
+    }
+    .layer { position: relative; z-index: 1; }
     a { color: var(--cyan); text-decoration: none; }
     a:hover { text-decoration: underline; }
     header, footer {
       display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
-      gap: 12px; padding: 14px 22px; border-bottom: 1px solid var(--line); background: #0e151b;
+      gap: 12px; padding: 14px 22px; border-bottom: 1px solid var(--line); background: var(--header);
     }
-    footer { border-bottom: 0; border-top: 1px solid var(--line); margin-top: 28px; color: var(--muted); font-size: 13px; }
+    footer { border-bottom: 0; border-top: 1px solid var(--line); margin-top: auto; color: var(--muted); font-size: 13px; }
     .brand { font-weight: 700; letter-spacing: .04em; }
     .brand span { color: var(--cyan); }
-    .nav { display: flex; gap: 16px; font-size: 14px; }
-    .wrap { max-width: 1180px; margin: 0 auto; padding: 22px; }
+    .nav { display: flex; gap: 16px; font-size: 14px; align-items: center; }
+    .theme-toggle {
+      background: transparent; color: var(--text); border: 1px solid var(--line);
+      border-radius: 999px; width: 2.4rem; height: 2.4rem; padding: 0; cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center;
+    }
+    .theme-toggle:hover { border-color: var(--gold); color: var(--gold); }
+    .wrap { max-width: 1180px; margin: 0 auto; padding: 22px; width: 100%; }
     .hero { display: grid; grid-template-columns: 1.4fr .8fr; gap: 18px; margin-bottom: 22px; }
     .panel { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 18px; }
     h1 { font-size: 26px; margin: 0 0 8px; }
+    h2 { font-size: 16px; margin: 0 0 12px; }
     .sub { color: var(--muted); margin: 0 0 16px; }
     .kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 22px; }
     .kpi b { display: block; font-size: 22px; }
@@ -47,46 +92,70 @@
     .bg-crit { background: #e23b3b; } .bg-warn { background: #d9a441; } .bg-ok { background: #3cb371; } .bg-info { background: #3d8fd1; }
     .grid { display: grid; grid-template-columns: 1.2fr .8fr; gap: 18px; }
     table { width: 100%; border-collapse: collapse; font-size: 14px; }
-    th, td { text-align: left; padding: 10px 8px; border-bottom: 1px solid var(--line); }
+    th, td { text-align: left; padding: 10px 8px; border-bottom: 1px solid var(--line); vertical-align: middle; }
     th { color: var(--muted); font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: .05em; }
     .badge { font-family: "IBM Plex Mono", monospace; font-size: 11px; padding: 3px 8px; border-radius: 999px; border: 1px solid var(--line); }
-    .alerts li { list-style: none; margin: 0 0 12px; padding: 12px; border-left: 3px solid var(--amber); background: #18222b; }
     .alerts { margin: 0; padding: 0; }
+    .alerts li { list-style: none; margin: 0 0 12px; padding: 12px; border-left: 3px solid var(--amber); background: var(--alert-bg); border-radius: 0 8px 8px 0; }
+    .alerts li.P1 { border-left-color: var(--red); }
+    .alerts li.P2 { border-left-color: var(--amber); }
+    .alerts li.P3 { border-left-color: var(--blue); }
     .alerts .meta { color: var(--muted); font-size: 12px; font-family: "IBM Plex Mono", monospace; }
     .note { font-size: 12px; color: var(--muted); margin-top: 14px; }
+    label { display: block; font-size: 12px; font-weight: 600; margin: 0 0 4px; }
+    input, select, textarea, button { font: inherit; }
+    input[type="text"], select, textarea {
+      width: 100%; background: var(--input); color: var(--text); border: 1px solid var(--line);
+      border-radius: 8px; padding: 8px 10px; outline: none;
+    }
+    textarea { min-height: 64px; resize: vertical; }
+    input:focus, select:focus, textarea:focus { border-color: var(--gold); box-shadow: 0 0 0 3px var(--accent-dim); }
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 8px; }
+    .form-grid .full { grid-column: 1 / -1; }
+    button {
+      border: 0; border-radius: 8px; padding: 8px 12px; font-weight: 600; cursor: pointer;
+      background: var(--cyan); color: var(--on-accent);
+    }
+    button.ghost { background: transparent; color: var(--text); border: 1px solid var(--line); }
+    button.ghost:hover { border-color: var(--gold); color: var(--gold); }
+    button.danger { background: transparent; color: var(--red); border: 1px solid var(--line); }
+    button.gold { background: var(--gold); color: var(--on-accent); }
+    .alert-actions { display: flex; gap: 6px; margin-top: 8px; }
+    .empty { color: var(--muted); }
     @media (max-width: 900px) {
-      .hero, .grid, .kpis { grid-template-columns: 1fr; }
+      .hero, .grid, .kpis, .form-grid { grid-template-columns: 1fr; }
     }
   </style>
 </head>
 <body>
-  <header>
+  <canvas id="wx" aria-hidden="true"></canvas>
+  <header class="layer">
     <div class="brand">FloodGuard <span>MOZ</span> · Labs</div>
     <nav class="nav">
       <a href="https://danielpro.dev">Daniel Marcos · Labs</a>
       <a href="https://github.com/danielcodemoz/floodguardmoz">GitHub</a>
+      <button type="button" class="theme-toggle" id="theme-toggle" aria-label="Modo claro"></button>
     </nav>
   </header>
-  <main class="wrap">
+  <main class="wrap layer">
     <section class="hero">
       <div class="panel">
-        <p class="status"><span class="dot bg-crit"></span>ESTADO OPERACIONAL · DADOS DE DEMONSTRAÇÃO</p>
+        <p class="status" id="opStatus"><span class="dot bg-crit"></span>ESTADO OPERACIONAL · DADOS DE DEMONSTRAÇÃO</p>
         <h1>Cockpit de cheias e ciclones — Moçambique</h1>
-        <p class="sub">Síntese humanitária para corredores de risco nas províncias de Maputo, Gaza, Sofala, Zambézia e Nampula. Alertas simulados para ensaio de resposta — não substituem INAM ou INGD.</p>
-        <p class="status">Actualizado: 01 Set 2026 19:20 CAT · Fonte: mock Labs</p>
+        <p class="sub">Síntese humanitária para corredores de risco nas províncias de Maputo, Gaza, Sofala, Zambézia e Nampula. Alertas editáveis neste browser — não substituem INAM ou INGD.</p>
+        <p class="status" id="updated"></p>
       </div>
-      <div class="panel">
-        <p class="status">CICLONE TROPICAL · ENSAIO</p>
-        <h2 style="margin:8px 0 6px">Sistema «Chimoio» — Cat. 2</h2>
-        <p class="sub">Rumo WSW, 18 km/h. Impacto previsto: Sofala / Zambézia em 36–48 h. Ventos 140 km/h, maré de tempestade 1,8 m.</p>
-        <p class="status warn">Acção: pré-posicionar kits, abrir centros em Beira e Quelimane.</p>
+      <div class="panel" id="sceneCard">
+        <p class="status" id="sceneLabel">CENA METEOROLÓGICA</p>
+        <h2 id="sceneTitle" style="margin:8px 0 6px">—</h2>
+        <p class="sub" id="sceneText"></p>
       </div>
     </section>
     <section class="kpis">
-      <div class="panel kpi"><span>Alertas activos</span><b class="crit">7</b></div>
-      <div class="panel kpi"><span>Províncias em risco</span><b>5</b></div>
-      <div class="panel kpi"><span>Pessoas em zonas baixas</span><b>214k</b></div>
-      <div class="panel kpi"><span>Centros abertos</span><b class="ok">12</b></div>
+      <div class="panel kpi"><span>Alertas activos</span><b id="kAlerts">0</b></div>
+      <div class="panel kpi"><span>Províncias em alto</span><b id="kAlto">0</b></div>
+      <div class="panel kpi"><span>Alertas P1</span><b id="kP1">0</b></div>
+      <div class="panel kpi"><span>Pessoas em zonas baixas</span><b id="kPeople">0</b></div>
     </section>
     <section class="grid">
       <div class="panel">
@@ -95,46 +164,339 @@
           <thead>
             <tr><th>Província</th><th>Risco</th><th>Rio / costa</th><th>Acção</th></tr>
           </thead>
-          <tbody>
-            <tr><td>Maputo</td><td><span class="badge warn">Moderado</span></td><td>Incomáti, Umbelúzi</td><td>Drenagem urbana</td></tr>
-            <tr><td>Gaza</td><td><span class="badge crit">Alto</span></td><td>Limpopo (Chókwè)</td><td>Evacuação preventiva</td></tr>
-            <tr><td>Sofala</td><td><span class="badge crit">Alto</span></td><td>Púnguè, Beira</td><td>Centros costeiros</td></tr>
-            <tr><td>Zambézia</td><td><span class="badge warn">Moderado</span></td><td>Zambeze, Quelimane</td><td>Kits e barcos</td></tr>
-            <tr><td>Nampula</td><td><span class="badge ok">Vigilância</span></td><td>Costa de Angoche</td><td>Aviso à pesca</td></tr>
-          </tbody>
+          <tbody id="provBody"></tbody>
         </table>
-        <p class="note">Níveis hidrológicos fictícios. Validar sempre com INAM, INGD e autoridades provinciais antes de qualquer decisão operacional.</p>
+        <p class="note">Dados de demonstração. Não são dados oficiais do INAM nem do INGD. Validar sempre com autoridades provinciais antes de qualquer decisão operacional.</p>
       </div>
       <div class="panel">
-        <h2>Alertas mock</h2>
-        <ul class="alerts">
-          <li>
-            <div class="meta crit">CHEIA · GAZA · P1</div>
-            <strong>Limpopo acima do limiar de transbordo em Chókwè.</strong>
-            <div class="meta">Estimativa: 48 000 pessoas em zonas baixas.</div>
-          </li>
-          <li>
-            <div class="meta crit">CICLONE · SOFALA · P1</div>
-            <strong>Maré de tempestade na Beira — bairros costeiros.</strong>
-            <div class="meta">Abrir 4 centros até 06:00 CAT.</div>
-          </li>
-          <li>
-            <div class="meta warn">VENTO · ZAMBÉZIA · P2</div>
-            <strong>Rajadas 90–110 km/h em Quelimane nas próximas 18 h.</strong>
-            <div class="meta">Suspender travessias fluviais.</div>
-          </li>
-          <li>
-            <div class="meta">ENERGIA · MAPUTO · P3</div>
-            <strong>Risco de cortes em linhas da Matola por alagamento.</strong>
-            <div class="meta">Geradores nos hospitais de referência.</div>
-          </li>
-        </ul>
+        <h2 id="formTitle">Novo alerta</h2>
+        <form id="alertForm">
+          <input type="hidden" id="editId" value="" />
+          <div class="form-grid">
+            <div>
+              <label for="aProv">Província</label>
+              <select id="aProv" required></select>
+            </div>
+            <div>
+              <label for="aType">Tipo</label>
+              <select id="aType">
+                <option value="cheia">Cheia</option>
+                <option value="ciclone">Ciclone</option>
+                <option value="vento">Vento</option>
+                <option value="energia">Energia</option>
+              </select>
+            </div>
+            <div>
+              <label for="aLevel">Nível</label>
+              <select id="aLevel">
+                <option value="P1">P1</option>
+                <option value="P2">P2</option>
+                <option value="P3">P3</option>
+              </select>
+            </div>
+            <div class="full">
+              <label for="aTitle">Título</label>
+              <input type="text" id="aTitle" maxlength="160" required placeholder="Resumo do alerta" />
+            </div>
+            <div class="full">
+              <label for="aNote">Nota</label>
+              <textarea id="aNote" maxlength="400" placeholder="Acção recomendada, estimativa…"></textarea>
+            </div>
+          </div>
+          <div class="alert-actions">
+            <button type="submit" class="gold" id="saveBtn">Adicionar</button>
+            <button type="button" class="ghost" id="cancelEdit" hidden>Cancelar</button>
+          </div>
+        </form>
+        <h2 style="margin-top:18px">Alertas</h2>
+        <ul class="alerts" id="alertList"></ul>
       </div>
     </section>
   </main>
-  <footer>
+  <footer class="layer">
     <div>Daniel Marcos · Labs → <a href="https://danielpro.dev">danielpro.dev</a></div>
     <div><a href="https://github.com/danielcodemoz/floodguardmoz">github.com/danielcodemoz/floodguardmoz</a> · demo estática, dados mock</div>
   </footer>
+  <script>
+    (function () {
+      var KEY = "floodguardmoz-labs-v1";
+      var THEME_KEY = "dm-labs-theme";
+      function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
+      function escapeHtml(s) {
+        return String(s).replace(/[&<>"']/g, function (c) {
+          return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+        });
+      }
+      var SEED_PROV = [
+        { id: "maputo", name: "Maputo", risk: "moderado", river: "Incomáti, Umbelúzi", action: "Drenagem urbana", people: 32000 },
+        { id: "gaza", name: "Gaza", risk: "alto", river: "Limpopo (Chókwè)", action: "Evacuação preventiva", people: 48000 },
+        { id: "sofala", name: "Sofala", risk: "alto", river: "Púnguè, Beira", action: "Centros costeiros", people: 90000 },
+        { id: "zambezia", name: "Zambézia", risk: "moderado", river: "Zambeze, Quelimane", action: "Kits e barcos", people: 28000 },
+        { id: "nampula", name: "Nampula", risk: "vigilancia", river: "Costa de Angoche", action: "Aviso à pesca", people: 16000 }
+      ];
+      var SEED_ALERTS = [
+        { id: uid(), province: "Gaza", type: "cheia", level: "P1", title: "Limpopo acima do limiar de transbordo em Chókwè.", note: "Estimativa: 48 000 pessoas em zonas baixas." },
+        { id: uid(), province: "Sofala", type: "ciclone", level: "P1", title: "Maré de tempestade na Beira — bairros costeiros.", note: "Abrir 4 centros até 06:00 CAT." },
+        { id: uid(), province: "Zambézia", type: "vento", level: "P2", title: "Rajadas 90–110 km/h em Quelimane nas próximas 18 h.", note: "Suspender travessias fluviais." },
+        { id: uid(), province: "Maputo", type: "energia", level: "P3", title: "Risco de cortes em linhas da Matola por alagamento.", note: "Geradores nos hospitais de referência." }
+      ];
+      function seed() {
+        return { provinces: JSON.parse(JSON.stringify(SEED_PROV)), alerts: JSON.parse(JSON.stringify(SEED_ALERTS)) };
+      }
+      function load() {
+        try {
+          var raw = localStorage.getItem(KEY);
+          if (!raw) return seed();
+          var data = JSON.parse(raw);
+          if (!data || !Array.isArray(data.provinces) || !Array.isArray(data.alerts)) return seed();
+          return data;
+        } catch (e) { return seed(); }
+      }
+      var state = load();
+      function save() { localStorage.setItem(KEY, JSON.stringify(state)); }
+
+      var TYPE_LABEL = { cheia: "CHEIA", ciclone: "CICLONE", vento: "VENTO", energia: "ENERGIA" };
+      var RISK_LABEL = { alto: "Alto", moderado: "Moderado", vigilancia: "Vigilância" };
+
+      function weatherMode() {
+        var p1storm = state.alerts.some(function (a) {
+          return a.level === "P1" && (a.type === "cheia" || a.type === "ciclone");
+        });
+        var allVig = state.provinces.length && state.provinces.every(function (p) { return p.risk === "vigilancia"; });
+        if (p1storm) return "rain";
+        if (allVig) return "sun";
+        return "mix";
+      }
+
+      function renderKpis() {
+        var alto = state.provinces.filter(function (p) { return p.risk === "alto"; }).length;
+        var p1 = state.alerts.filter(function (a) { return a.level === "P1"; }).length;
+        var people = state.provinces.reduce(function (n, p) {
+          return n + ((p.risk === "alto" || p.risk === "moderado") ? (p.people || 0) : 0);
+        }, 0);
+        document.getElementById("kAlerts").textContent = state.alerts.length;
+        document.getElementById("kAlto").textContent = alto;
+        document.getElementById("kP1").textContent = p1;
+        document.getElementById("kPeople").textContent = people >= 1000 ? Math.round(people / 1000) + "k" : String(people);
+        var mode = weatherMode();
+        var op = document.getElementById("opStatus");
+        if (p1 > 0) op.innerHTML = '<span class="dot bg-crit"></span>ESTADO CRÍTICO · DADOS DE DEMONSTRAÇÃO';
+        else if (alto > 0) op.innerHTML = '<span class="dot bg-warn"></span>ESTADO DE ATENÇÃO · DADOS DE DEMONSTRAÇÃO';
+        else op.innerHTML = '<span class="dot bg-ok"></span>VIGILÂNCIA · DADOS DE DEMONSTRAÇÃO';
+        var titles = { rain: "Chuva e tempestade", sun: "Céu de verão", mix: "Céu misto" };
+        var texts = {
+          rain: "Há alerta P1 de cheia ou ciclone. A cena de fundo simula precipitação (pausa se prefers-reduced-motion).",
+          sun: "Todas as províncias em vigilância. Partículas de verão no fundo.",
+          mix: "Risco misto: chuva ligeira e partículas de sol."
+        };
+        document.getElementById("sceneTitle").textContent = titles[mode];
+        document.getElementById("sceneText").textContent = texts[mode];
+        var now = new Date();
+        var z = function (n) { return String(n).padStart(2, "0"); };
+        document.getElementById("updated").textContent =
+          "Actualizado neste browser · Fonte: mock Labs (localStorage)";
+      }
+
+      function renderProvinces() {
+        var tb = document.getElementById("provBody");
+        tb.innerHTML = "";
+        var sel = document.getElementById("aProv");
+        var prev = sel.value;
+        sel.innerHTML = "";
+        state.provinces.forEach(function (p) {
+          var tr = document.createElement("tr");
+          var riskClass = p.risk === "alto" ? "crit" : (p.risk === "moderado" ? "warn" : "ok");
+          tr.innerHTML =
+            "<td>" + escapeHtml(p.name) + "</td>" +
+            "<td><select data-id=\"" + p.id + "\" aria-label=\"Risco em " + escapeHtml(p.name) + "\">" +
+              "<option value=\"alto\"" + (p.risk === "alto" ? " selected" : "") + ">Alto</option>" +
+              "<option value=\"moderado\"" + (p.risk === "moderado" ? " selected" : "") + ">Moderado</option>" +
+              "<option value=\"vigilancia\"" + (p.risk === "vigilancia" ? " selected" : "") + ">Vigilância</option>" +
+            "</select></td>" +
+            "<td>" + escapeHtml(p.river) + "</td>" +
+            "<td>" + escapeHtml(p.action) + "</td>";
+          tr.querySelector("select").addEventListener("change", function () {
+            p.risk = this.value;
+            save(); render();
+          });
+          tb.appendChild(tr);
+          var opt = document.createElement("option");
+          opt.value = p.name;
+          opt.textContent = p.name;
+          sel.appendChild(opt);
+        });
+        if (prev) sel.value = prev;
+      }
+
+      function renderAlerts() {
+        var ul = document.getElementById("alertList");
+        ul.innerHTML = "";
+        if (!state.alerts.length) {
+          ul.innerHTML = '<li class="empty">Sem alertas. Adiciona o primeiro acima.</li>';
+          return;
+        }
+        state.alerts.forEach(function (a) {
+          var li = document.createElement("li");
+          li.className = a.level;
+          var cls = a.level === "P1" ? "crit" : (a.level === "P2" ? "warn" : "");
+          li.innerHTML =
+            '<div class="meta ' + cls + '">' + escapeHtml(TYPE_LABEL[a.type] || a.type) + " · " + escapeHtml(a.province).toUpperCase() + " · " + a.level + "</div>" +
+            "<strong>" + escapeHtml(a.title) + "</strong>" +
+            (a.note ? '<div class="meta">' + escapeHtml(a.note) + "</div>" : "") +
+            '<div class="alert-actions">' +
+              '<button type="button" class="ghost" data-act="edit">Editar</button>' +
+              '<button type="button" class="danger" data-act="del">Apagar</button>' +
+            "</div>";
+          li.querySelector("[data-act=edit]").addEventListener("click", function () { fillForm(a); });
+          li.querySelector("[data-act=del]").addEventListener("click", function () {
+            if (!confirm("Apagar este alerta?")) return;
+            state.alerts = state.alerts.filter(function (x) { return x.id !== a.id; });
+            save(); render();
+          });
+          ul.appendChild(li);
+        });
+      }
+
+      function fillForm(a) {
+        document.getElementById("editId").value = a.id;
+        document.getElementById("aProv").value = a.province;
+        document.getElementById("aType").value = a.type;
+        document.getElementById("aLevel").value = a.level;
+        document.getElementById("aTitle").value = a.title;
+        document.getElementById("aNote").value = a.note || "";
+        document.getElementById("formTitle").textContent = "Editar alerta";
+        document.getElementById("saveBtn").textContent = "Guardar";
+        document.getElementById("cancelEdit").hidden = false;
+      }
+      function resetForm() {
+        document.getElementById("alertForm").reset();
+        document.getElementById("editId").value = "";
+        document.getElementById("formTitle").textContent = "Novo alerta";
+        document.getElementById("saveBtn").textContent = "Adicionar";
+        document.getElementById("cancelEdit").hidden = true;
+      }
+      document.getElementById("alertForm").addEventListener("submit", function (e) {
+        e.preventDefault();
+        var payload = {
+          province: document.getElementById("aProv").value,
+          type: document.getElementById("aType").value,
+          level: document.getElementById("aLevel").value,
+          title: document.getElementById("aTitle").value.trim(),
+          note: document.getElementById("aNote").value.trim()
+        };
+        if (!payload.title) return;
+        var id = document.getElementById("editId").value;
+        if (id) {
+          var a = state.alerts.find(function (x) { return x.id === id; });
+          if (a) { a.province = payload.province; a.type = payload.type; a.level = payload.level; a.title = payload.title; a.note = payload.note; }
+        } else {
+          payload.id = uid();
+          state.alerts.unshift(payload);
+        }
+        save(); resetForm(); render();
+      });
+      document.getElementById("cancelEdit").addEventListener("click", resetForm);
+
+      /* Weather canvas */
+      var canvas = document.getElementById("wx");
+      var ctx = canvas.getContext("2d");
+      var drops = [], motes = [], raf = 0, last = 0;
+      var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      function resize() {
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+      }
+      window.addEventListener("resize", resize);
+      resize();
+      function resetParticles(mode) {
+        drops = [];
+        motes = [];
+        var nRain = mode === "rain" ? 140 : (mode === "mix" ? 50 : 0);
+        var nSun = mode === "sun" ? 48 : (mode === "mix" ? 22 : 0);
+        for (var i = 0; i < nRain; i++) {
+          drops.push({
+            x: Math.random() * canvas.width,
+            y: Math.random() * canvas.height,
+            len: 10 + Math.random() * 14,
+            sp: 6 + Math.random() * 8
+          });
+        }
+        for (var j = 0; j < nSun; j++) {
+          motes.push({
+            x: Math.random() * canvas.width,
+            y: Math.random() * canvas.height,
+            r: 1.2 + Math.random() * 2.4,
+            vx: -0.15 + Math.random() * 0.3,
+            vy: -0.12 + Math.random() * 0.24,
+            a: 0.15 + Math.random() * 0.35
+          });
+        }
+      }
+      var currentMode = "";
+      function frame(ts) {
+        var mode = weatherMode();
+        if (mode !== currentMode) { currentMode = mode; resetParticles(mode); }
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        var light = document.documentElement.getAttribute("data-theme") === "light";
+        if (mode === "sun" || mode === "mix") {
+          var g = ctx.createRadialGradient(canvas.width * 0.82, canvas.height * 0.12, 10, canvas.width * 0.82, canvas.height * 0.12, 280);
+          g.addColorStop(0, light ? "rgba(212,175,55,0.35)" : "rgba(212,175,55,0.22)");
+          g.addColorStop(1, "rgba(0,0,0,0)");
+          ctx.fillStyle = g;
+          ctx.fillRect(0, 0, canvas.width, canvas.height);
+        }
+        if (reduce) { raf = requestAnimationFrame(frame); return; }
+        var rainColor = light ? "rgba(14,90,120,0.35)" : "rgba(160,200,230,0.35)";
+        ctx.strokeStyle = rainColor;
+        ctx.lineWidth = 1.2;
+        drops.forEach(function (d) {
+          ctx.beginPath();
+          ctx.moveTo(d.x, d.y);
+          ctx.lineTo(d.x + 2, d.y + d.len);
+          ctx.stroke();
+          d.y += d.sp;
+          d.x += 0.6;
+          if (d.y > canvas.height) { d.y = -20; d.x = Math.random() * canvas.width; }
+        });
+        motes.forEach(function (m) {
+          ctx.beginPath();
+          ctx.fillStyle = "rgba(212,175,55," + m.a + ")";
+          ctx.arc(m.x, m.y, m.r, 0, Math.PI * 2);
+          ctx.fill();
+          m.x += m.vx; m.y += m.vy;
+          if (m.x < 0) m.x = canvas.width;
+          if (m.x > canvas.width) m.x = 0;
+          if (m.y < 0) m.y = canvas.height;
+          if (m.y > canvas.height) m.y = 0;
+        });
+        raf = requestAnimationFrame(frame);
+      }
+      raf = requestAnimationFrame(frame);
+
+      function render() {
+        renderProvinces();
+        renderAlerts();
+        renderKpis();
+      }
+
+      var btn = document.getElementById("theme-toggle");
+      var SUN = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>';
+      var MOON = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 14.5A8.5 8.5 0 1 1 9.5 3 7 7 0 0 0 21 14.5z"/></svg>';
+      function paintTheme() {
+        var t = document.documentElement.getAttribute("data-theme") === "light" ? "light" : "dark";
+        btn.innerHTML = t === "dark" ? SUN : MOON;
+        btn.setAttribute("aria-label", t === "dark" ? "Modo claro" : "Modo escuro");
+      }
+      paintTheme();
+      btn.addEventListener("click", function () {
+        var next = document.documentElement.getAttribute("data-theme") === "light" ? "dark" : "light";
+        document.documentElement.setAttribute("data-theme", next);
+        try { localStorage.setItem(THEME_KEY, next); } catch (e) {}
+        paintTheme();
+      });
+
+      render();
+    })();
+  </script>
 </body>
 </html>
