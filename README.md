@@ -1,5 +1,10 @@
 # FloodGuard Mozambique
 
+**Ao vivo:** [https://danielcodemoz.github.io/floodguardmoz/](https://danielcodemoz.github.io/floodguardmoz/)  
+Portfólio: [danielpro.dev](https://danielpro.dev)
+
+Cockpit estático em português (cheias/ciclones, dados mock) publicado a partir de `docs/` no GitHub Pages.
+
 Humanitarian-grade Next.js cockpit blending flood synthesis, cyclone rehearsals, electricity disruption modeling, multilingual AI assistance (Groq optional), SQLite persistence, and Leaflet GIS overlays tuned for Mozambique corridors.
 
 ## Click-to-open workflow
