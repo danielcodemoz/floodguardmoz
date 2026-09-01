@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>FloodGuard MOZ · Cockpit de cheias e ciclones</title>
+  <meta name="description" content="Cockpit humanitário de cheias e ciclones para Moçambique — demo Labs de Daniel Marcos." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #0b1014;
+      --panel: #121a21;
+      --line: #243140;
+      --text: #e8eef4;
+      --muted: #8ea0b3;
+      --red: #e23b3b;
+      --amber: #d9a441;
+      --green: #3cb371;
+      --blue: #3d8fd1;
+      --cyan: #6ec8d4;
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; background: var(--bg); color: var(--text); font-family: "IBM Plex Sans", system-ui, sans-serif; }
+    a { color: var(--cyan); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    header, footer {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 12px; padding: 14px 22px; border-bottom: 1px solid var(--line); background: #0e151b;
+    }
+    footer { border-bottom: 0; border-top: 1px solid var(--line); margin-top: 28px; color: var(--muted); font-size: 13px; }
+    .brand { font-weight: 700; letter-spacing: .04em; }
+    .brand span { color: var(--cyan); }
+    .nav { display: flex; gap: 16px; font-size: 14px; }
+    .wrap { max-width: 1180px; margin: 0 auto; padding: 22px; }
+    .hero { display: grid; grid-template-columns: 1.4fr .8fr; gap: 18px; margin-bottom: 22px; }
+    .panel { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 18px; }
+    h1 { font-size: 26px; margin: 0 0 8px; }
+    .sub { color: var(--muted); margin: 0 0 16px; }
+    .kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 22px; }
+    .kpi b { display: block; font-size: 22px; }
+    .kpi span { color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: .06em; }
+    .status { font-family: "IBM Plex Mono", monospace; font-size: 12px; }
+    .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px; }
+    .crit { color: var(--red); } .warn { color: var(--amber); } .ok { color: var(--green); }
+    .bg-crit { background: #e23b3b; } .bg-warn { background: #d9a441; } .bg-ok { background: #3cb371; } .bg-info { background: #3d8fd1; }
+    .grid { display: grid; grid-template-columns: 1.2fr .8fr; gap: 18px; }
+    table { width: 100%; border-collapse: collapse; font-size: 14px; }
+    th, td { text-align: left; padding: 10px 8px; border-bottom: 1px solid var(--line); }
+    th { color: var(--muted); font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: .05em; }
+    .badge { font-family: "IBM Plex Mono", monospace; font-size: 11px; padding: 3px 8px; border-radius: 999px; border: 1px solid var(--line); }
+    .alerts li { list-style: none; margin: 0 0 12px; padding: 12px; border-left: 3px solid var(--amber); background: #18222b; }
+    .alerts { margin: 0; padding: 0; }
+    .alerts .meta { color: var(--muted); font-size: 12px; font-family: "IBM Plex Mono", monospace; }
+    .note { font-size: 12px; color: var(--muted); margin-top: 14px; }
+    @media (max-width: 900px) {
+      .hero, .grid, .kpis { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">FloodGuard <span>MOZ</span> · Labs</div>
+    <nav class="nav">
+      <a href="https://danielpro.dev">Daniel Marcos · Labs</a>
+      <a href="https://github.com/danielcodemoz/floodguardmoz">GitHub</a>
+    </nav>
+  </header>
+  <main class="wrap">
+    <section class="hero">
+      <div class="panel">
+        <p class="status"><span class="dot bg-crit"></span>ESTADO OPERACIONAL · DADOS DE DEMONSTRAÇÃO</p>
+        <h1>Cockpit de cheias e ciclones — Moçambique</h1>
+        <p class="sub">Síntese humanitária para corredores de risco nas províncias de Maputo, Gaza, Sofala, Zambézia e Nampula. Alertas simulados para ensaio de resposta — não substituem INAM ou INGD.</p>
+        <p class="status">Actualizado: 01 Set 2026 19:20 CAT · Fonte: mock Labs</p>
+      </div>
+      <div class="panel">
+        <p class="status">CICLONE TROPICAL · ENSAIO</p>
+        <h2 style="margin:8px 0 6px">Sistema «Chimoio» — Cat. 2</h2>
+        <p class="sub">Rumo WSW, 18 km/h. Impacto previsto: Sofala / Zambézia em 36–48 h. Ventos 140 km/h, maré de tempestade 1,8 m.</p>
+        <p class="status warn">Acção: pré-posicionar kits, abrir centros em Beira e Quelimane.</p>
+      </div>
+    </section>
+    <section class="kpis">
+      <div class="panel kpi"><span>Alertas activos</span><b class="crit">7</b></div>
+      <div class="panel kpi"><span>Províncias em risco</span><b>5</b></div>
+      <div class="panel kpi"><span>Pessoas em zonas baixas</span><b>214k</b></div>
+      <div class="panel kpi"><span>Centros abertos</span><b class="ok">12</b></div>
+    </section>
+    <section class="grid">
+      <div class="panel">
+        <h2>Províncias monitorizadas</h2>
+        <table>
+          <thead>
+            <tr><th>Província</th><th>Risco</th><th>Rio / costa</th><th>Acção</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Maputo</td><td><span class="badge warn">Moderado</span></td><td>Incomáti, Umbelúzi</td><td>Drenagem urbana</td></tr>
+            <tr><td>Gaza</td><td><span class="badge crit">Alto</span></td><td>Limpopo (Chókwè)</td><td>Evacuação preventiva</td></tr>
+            <tr><td>Sofala</td><td><span class="badge crit">Alto</span></td><td>Púnguè, Beira</td><td>Centros costeiros</td></tr>
+            <tr><td>Zambézia</td><td><span class="badge warn">Moderado</span></td><td>Zambeze, Quelimane</td><td>Kits e barcos</td></tr>
+            <tr><td>Nampula</td><td><span class="badge ok">Vigilância</span></td><td>Costa de Angoche</td><td>Aviso à pesca</td></tr>
+          </tbody>
+        </table>
+        <p class="note">Níveis hidrológicos fictícios. Validar sempre com INAM, INGD e autoridades provinciais antes de qualquer decisão operacional.</p>
+      </div>
+      <div class="panel">
+        <h2>Alertas mock</h2>
+        <ul class="alerts">
+          <li>
+            <div class="meta crit">CHEIA · GAZA · P1</div>
+            <strong>Limpopo acima do limiar de transbordo em Chókwè.</strong>
+            <div class="meta">Estimativa: 48 000 pessoas em zonas baixas.</div>
+          </li>
+          <li>
+            <div class="meta crit">CICLONE · SOFALA · P1</div>
+            <strong>Maré de tempestade na Beira — bairros costeiros.</strong>
+            <div class="meta">Abrir 4 centros até 06:00 CAT.</div>
+          </li>
+          <li>
+            <div class="meta warn">VENTO · ZAMBÉZIA · P2</div>
+            <strong>Rajadas 90–110 km/h em Quelimane nas próximas 18 h.</strong>
+            <div class="meta">Suspender travessias fluviais.</div>
+          </li>
+          <li>
+            <div class="meta">ENERGIA · MAPUTO · P3</div>
+            <strong>Risco de cortes em linhas da Matola por alagamento.</strong>
+            <div class="meta">Geradores nos hospitais de referência.</div>
+          </li>
+        </ul>
+      </div>
+    </section>
+  </main>
+  <footer>
+    <div>Daniel Marcos · Labs → <a href="https://danielpro.dev">danielpro.dev</a></div>
+    <div><a href="https://github.com/danielcodemoz/floodguardmoz">github.com/danielcodemoz/floodguardmoz</a> · demo estática, dados mock</div>
+  </footer>
+</body>
+</html>
