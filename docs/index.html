@@ -121,7 +121,8 @@
     .crit { color: var(--red); } .warn { color: var(--amber); } .ok { color: var(--green); }
     .bg-crit { background: #e23b3b; } .bg-warn { background: #d9a441; } .bg-ok { background: #3cb371; } .bg-info { background: #3d8fd1; }
     .grid { display: grid; grid-template-columns: 1.2fr .8fr; gap: 18px; }
-    table { width: 100%; border-collapse: collapse; font-size: 14px; }
+    .table-scroll { overflow-x: auto; max-width: 100%; }
+    table { width: 100%; border-collapse: collapse; font-size: 14px; min-width: 640px; }
     th, td { text-align: left; padding: 10px 8px; border-bottom: 1px solid var(--line); vertical-align: middle; }
     th { color: var(--muted); font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: .05em; }
     .badge { font-family: "IBM Plex Mono", monospace; font-size: 11px; padding: 3px 8px; border-radius: 999px; border: 1px solid var(--line); }
@@ -191,12 +192,19 @@
     <section class="grid">
       <div class="panel">
         <h2>Províncias monitorizadas</h2>
+        <p class="sub">As pessoas em zonas baixas são ilustrativas, não um número oficial. A meteorologia é do <a href="https://open-meteo.com/" rel="noopener">Open-Meteo</a> quando a API responde; se falhar, fica «indisponível» ou a última leitura.</p>
+        <div class="alert-actions">
+          <button type="button" class="ghost" id="suggestRisk">Sugerir risco pela chuva</button>
+          <button type="button" class="ghost" id="retryWx">Tentar meteorologia outra vez</button>
+        </div>
+        <div class="table-scroll">
         <table>
           <thead>
-            <tr><th>Província</th><th>Risco</th><th>Rio / costa</th><th>Acção</th></tr>
+            <tr><th>Província</th><th>Risco</th><th>Meteorologia hoje</th><th>Rio / costa</th><th>Acção</th></tr>
           </thead>
           <tbody id="provBody"></tbody>
         </table>
+        </div>
         <p class="note">Dados de demonstração. Não são dados oficiais do INAM nem do INGD. Validar sempre com autoridades provinciais antes de qualquer decisão operacional.</p>
       </div>
       <div class="panel">
@@ -246,7 +254,7 @@
   </main>
   <footer class="layer">
     <div>Daniel Marcos · Labs → <a href="https://danielpro.dev">danielpro.dev</a> · <a href="https://danielpro.dev/apoiar/" data-apoiar-open aria-haspopup="dialog">Apoiar</a></div>
-    <div><a href="https://github.com/danielcodemoz/floodguardmoz">github.com/danielcodemoz/floodguardmoz</a> · demo estática, dados mock</div>
+    <div><a href="https://github.com/danielcodemoz/floodguardmoz">github.com/danielcodemoz/floodguardmoz</a> · alertas locais neste browser · meteorologia Open-Meteo</div>
   </footer>
   <script>
     (function () {
@@ -328,7 +336,7 @@
         var now = new Date();
         var z = function (n) { return String(n).padStart(2, "0"); };
         document.getElementById("updated").textContent =
-          "Actualizado neste browser · Fonte: mock Labs (localStorage)";
+          "Alertas guardados neste browser. Pessoas em zonas baixas são ilustrativas. Meteorologia: Open-Meteo (não é INAM/INGD).";
       }
 
       function renderProvinces() {
@@ -347,6 +355,7 @@
               "<option value=\"moderado\"" + (p.risk === "moderado" ? " selected" : "") + ">Moderado</option>" +
               "<option value=\"vigilancia\"" + (p.risk === "vigilancia" ? " selected" : "") + ">Vigilância</option>" +
             "</select></td>" +
+            "<td>" + wxCell(p) + "</td>" +
             "<td>" + escapeHtml(p.river) + "</td>" +
             "<td>" + escapeHtml(p.action) + "</td>";
           tr.querySelector("select").addEventListener("change", function () {
@@ -547,7 +556,88 @@
         paintTheme();
       });
 
+      var COORDS = {
+        maputo: [-25.9692, 32.5732],
+        gaza: [-25.0519, 33.6442],
+        sofala: [-19.8436, 34.8389],
+        zambezia: [-17.8766, 36.8871],
+        nampula: [-15.1165, 39.2666]
+      };
+      var wx = {};
+      var WXKEY = "floodguard-wx-v1";
+      function wxCache() {
+        try { return JSON.parse(localStorage.getItem(WXKEY) || "{}") || {}; } catch (e) { return {}; }
+      }
+      function wxCell(p) {
+        var w = wx[p.id];
+        if (!w || w.loading) return "A carregar…";
+        if (w.error || !w.data) return "Meteorologia indisponível";
+        var d = w.data;
+        var bits = [];
+        if (d.temp != null && isFinite(Number(d.temp))) bits.push(Number(d.temp).toFixed(1) + " °C");
+        if (d.rain != null && isFinite(Number(d.rain))) bits.push(Number(d.rain).toFixed(1) + " mm");
+        if (d.prob != null && isFinite(Number(d.prob))) bits.push(Math.round(Number(d.prob)) + "%");
+        var label = bits.length ? bits.join(" · ") : "Meteorologia indisponível";
+        if (w.fromCache && d.at) {
+          var when = d.at;
+          try { when = new Date(d.at).toLocaleString("pt-MZ", { timeZone: "Africa/Maputo", dateStyle: "short", timeStyle: "short" }); } catch (e) {}
+          label += " · Última leitura " + when;
+        }
+        return escapeHtml(label);
+      }
+      function loadOne(p) {
+        var c = COORDS[p.id];
+        if (!c) { wx[p.id] = { loading: false, error: true, data: null }; return; }
+        wx[p.id] = { loading: true, error: false, data: null };
+        var url = "https://api.open-meteo.com/v1/forecast?latitude=" + c[0] + "&longitude=" + c[1] +
+          "&current=temperature_2m&daily=precipitation_sum,precipitation_probability_max&timezone=Africa%2FMaputo&forecast_days=1";
+        var ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
+        var timer = setTimeout(function () { if (ctrl) ctrl.abort(); }, 12000);
+        var opts = { method: "GET" };
+        if (ctrl) opts.signal = ctrl.signal;
+        fetch(url, opts).then(function (r) {
+          if (!r.ok) throw new Error("http");
+          return r.json();
+        }).then(function (j) {
+          if (!j || !j.daily || !j.daily.precipitation_sum) throw new Error("shape");
+          var data = {
+            temp: j.current ? j.current.temperature_2m : null,
+            rain: j.daily.precipitation_sum[0],
+            prob: j.daily.precipitation_probability_max ? j.daily.precipitation_probability_max[0] : null,
+            at: new Date().toISOString()
+          };
+          wx[p.id] = { loading: false, error: false, data: data, fromCache: false };
+          var all = wxCache();
+          all[p.id] = data;
+          try { localStorage.setItem(WXKEY, JSON.stringify(all)); } catch (e) {}
+        }).catch(function () {
+          var cached = wxCache()[p.id];
+          wx[p.id] = cached
+            ? { loading: false, error: false, data: cached, fromCache: true }
+            : { loading: false, error: true, data: null };
+        }).then(function () {
+          clearTimeout(timer);
+          render();
+        });
+      }
+      function loadWeather() {
+        state.provinces.forEach(loadOne);
+        render();
+      }
+      document.getElementById("suggestRisk").addEventListener("click", function () {
+        state.provinces.forEach(function (p) {
+          var w = wx[p.id];
+          if (!w || w.error || !w.data || w.data.rain == null || !isFinite(Number(w.data.rain))) return;
+          var mm = Number(w.data.rain);
+          p.risk = mm >= 40 ? "alto" : (mm >= 10 ? "moderado" : "vigilancia");
+        });
+        save();
+        render();
+      });
+      document.getElementById("retryWx").addEventListener("click", loadWeather);
+
       render();
+      loadWeather();
     })();
   </script>
 <script defer data-variant="free" src="./apoiar.js?v=3.0.0"></script>
