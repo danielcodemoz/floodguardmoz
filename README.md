@@ -3,7 +3,7 @@
 **Ao vivo:** [https://danielcodemoz.github.io/floodguardmoz/](https://danielcodemoz.github.io/floodguardmoz/)  
 Portfólio: [danielpro.dev](https://danielpro.dev)
 
-Cockpit estático em português (cheias/ciclones, dados mock) publicado a partir de `docs/` no GitHub Pages.
+Cockpit estático em português publicado a partir de `docs/` no GitHub Pages. Os alertas e as pessoas em zonas baixas são locais e ilustrativos. A meteorologia de hoje (temperatura, chuva em mm e probabilidade) vem do Open-Meteo para Maputo, Gaza, Sofala, Zambézia e Nampula; se a API falhar, o painel diz «indisponível» ou mostra a última leitura, sem inventar chuva. «Sugerir risco pela chuva» só altera o risco das províncias cuja leitura chegou.
 
 Humanitarian-grade Next.js cockpit blending flood synthesis, cyclone rehearsals, electricity disruption modeling, multilingual AI assistance (Groq optional), SQLite persistence, and Leaflet GIS overlays tuned for Mozambique corridors.
 
