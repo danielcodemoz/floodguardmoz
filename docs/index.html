@@ -166,8 +166,16 @@
   .table-scroll { border-radius: 12px; border:1px solid #94a3b84d; scrollbar-color: #0d9488 transparent; }
   th { text-align:left; } button { min-height:42px; }
   button:disabled { opacity:.5; cursor:not-allowed; }
-  button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible { outline:3px solid #0d9488; outline-offset:3px; }
+  button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible, .table-scroll:focus-visible { outline:3px solid #0d9488; outline-offset:3px; }
   .alert-actions { flex-wrap:wrap; }
+  /* Grid items must shrink below the table's intrinsic width; scroll only the table. */
+  .grid > *, .hero > *, .kpis > *, .form-grid > * { min-width: 0; }
+  .table-scroll { width: 100%; min-width: 0; overflow-x: auto; }
+  .grid, .hero, .kpis, .form-grid { min-width: 0; }
+  .panel { overflow-wrap: anywhere; }
+  .form-grid input, .form-grid select, .form-grid textarea { min-width: 0; max-width: 100%; }
+  .alert-actions button { min-width: 0; max-width:100%; white-space: normal; }
+  header .nav, footer > * { min-width:0; overflow-wrap:anywhere; }
   @media(max-width:600px){.alert-actions button{ flex:1 1 100%; }.hero h1{overflow-wrap:anywhere;}}
   @media(prefers-reduced-motion:reduce){ *{animation:none!important;transition:none!important} }
 </style>
@@ -212,7 +220,7 @@
           <button type="button" class="ghost" id="retryWx">Actualizar meteorologia</button>
         </div>
         <p id="wxSummary" class="note" role="status" aria-live="polite"></p>
-        <div class="table-scroll">
+        <div class="table-scroll" tabindex="0" role="region" aria-label="Tabela de províncias, deslocamento horizontal">
         <table>
           <thead>
             <tr><th>Província</th><th>Risco</th><th>Meteorologia hoje</th><th>Rio / costa</th><th>Acção</th></tr>
