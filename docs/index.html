@@ -156,7 +156,21 @@
     @media (max-width: 900px) {
       .hero, .grid, .kpis, .form-grid { grid-template-columns: 1fr; }
     }
-  </style>
+  
+  /* Operational dashboard: navy/river teal, prominent exercise badge */
+  .hero .panel:first-child { border-left: 5px solid #0d9488; }
+  .hero h1 { font-size: clamp(1.8rem,4.5vw,3.2rem); line-height: 1.08; letter-spacing: -.04em; }
+  #opStatus { display:inline-flex; align-items:center; border-radius: 8px; padding: .55rem .75rem; background: #fff1c2; color:#713f12; font-weight:800; }
+  .kpi b { font-variant-numeric:tabular-nums; }
+  .kpis .panel { border-top: 3px solid #0d9488; }
+  .table-scroll { border-radius: 12px; border:1px solid #94a3b84d; scrollbar-color: #0d9488 transparent; }
+  th { text-align:left; } button { min-height:42px; }
+  button:disabled { opacity:.5; cursor:not-allowed; }
+  button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible { outline:3px solid #0d9488; outline-offset:3px; }
+  .alert-actions { flex-wrap:wrap; }
+  @media(max-width:600px){.alert-actions button{ flex:1 1 100%; }.hero h1{overflow-wrap:anywhere;}}
+  @media(prefers-reduced-motion:reduce){ *{animation:none!important;transition:none!important} }
+</style>
 </head>
 <body>
   <div id="day-sky" aria-hidden="true"><div class="cloud c1"></div><div class="cloud c2"></div><div class="cloud c3"></div></div>
@@ -194,9 +208,10 @@
         <h2>Províncias monitorizadas</h2>
         <p class="sub">As pessoas em zonas baixas são ilustrativas, não um número oficial. A meteorologia é do <a href="https://open-meteo.com/" rel="noopener">Open-Meteo</a> quando a API responde; se falhar, fica «indisponível» ou a última leitura.</p>
         <div class="alert-actions">
-          <button type="button" class="ghost" id="suggestRisk">Sugerir risco pela chuva</button>
-          <button type="button" class="ghost" id="retryWx">Tentar meteorologia outra vez</button>
+          <button type="button" class="ghost" id="suggestRisk">Simular risco pela chuva actual</button>
+          <button type="button" class="ghost" id="retryWx">Actualizar meteorologia</button>
         </div>
+        <p id="wxSummary" class="note" role="status" aria-live="polite"></p>
         <div class="table-scroll">
         <table>
           <thead>
@@ -450,7 +465,7 @@
         canvas.width = window.innerWidth;
         canvas.height = window.innerHeight;
       }
-      window.addEventListener("resize", resize);
+      window.addEventListener("resize", function () { resize(); if (reduce) { cancelAnimationFrame(raf); raf=requestAnimationFrame(frame); } });
       resize();
       function syncDaySky(mode) {
         if (daySky) daySky.style.display = (mode === "day" && isLightTheme()) ? "block" : "none";
@@ -509,7 +524,7 @@
         if (mode === "day") {
           drawSun(light);
         }
-        if (reduce) { raf = requestAnimationFrame(frame); return; }
+        if (reduce) { return; }
         if (mode === "rain") {
           ctx.strokeStyle = "rgba(160,200,230,0.38)";
           ctx.lineWidth = 1.2;
@@ -537,6 +552,8 @@
         renderProvinces();
         renderAlerts();
         renderKpis();
+        if (typeof wx !== "undefined") updateWeatherSummary();
+        if (reduce) { cancelAnimationFrame(raf); raf = requestAnimationFrame(frame); }
       }
 
       var btn = document.getElementById("theme-toggle");
@@ -547,6 +564,7 @@
         btn.innerHTML = t === "dark" ? SUN : MOON;
         btn.setAttribute("aria-label", t === "dark" ? "Modo claro" : "Modo escuro");
         currentMode = "";
+        if (reduce) { cancelAnimationFrame(raf); raf = requestAnimationFrame(frame); }
       }
       paintTheme();
       btn.addEventListener("click", function () {
@@ -599,7 +617,7 @@
           if (!r.ok) throw new Error("http");
           return r.json();
         }).then(function (j) {
-          if (!j || !j.daily || !j.daily.precipitation_sum) throw new Error("shape");
+          if (!j || !j.daily || !Array.isArray(j.daily.precipitation_sum) || typeof j.daily.precipitation_sum[0] !== "number" || !Number.isFinite(j.daily.precipitation_sum[0]) || j.daily.precipitation_sum[0] < 0) throw new Error("shape");
           var data = {
             temp: j.current ? j.current.temperature_2m : null,
             rain: j.daily.precipitation_sum[0],
@@ -620,6 +638,14 @@
           render();
         });
       }
+      function updateWeatherSummary() {
+        var current = state.provinces.filter(function(p){var w=wx[p.id];return w && !w.loading && !w.error && !w.fromCache && w.data;}).length;
+        var stored = state.provinces.filter(function(p){return wx[p.id] && wx[p.id].fromCache;}).length;
+        var pending = state.provinces.filter(function(p){return !wx[p.id] || wx[p.id].loading;}).length;
+        document.getElementById("wxSummary").textContent = current + " fontes actuais · " + stored + " em cache · " + pending + " a carregar. Simulação apenas com chuva actual; nunca é um alerta oficial.";
+        document.getElementById("suggestRisk").disabled = current === 0;
+        document.getElementById("retryWx").disabled = pending > 0;
+      }
       function loadWeather() {
         state.provinces.forEach(loadOne);
         render();
@@ -627,7 +653,7 @@
       document.getElementById("suggestRisk").addEventListener("click", function () {
         state.provinces.forEach(function (p) {
           var w = wx[p.id];
-          if (!w || w.error || !w.data || w.data.rain == null || !isFinite(Number(w.data.rain))) return;
+          if (!w || w.loading || w.error || w.fromCache || !w.data || typeof w.data.rain !== "number" || !Number.isFinite(w.data.rain) || w.data.rain < 0) return;
           var mm = Number(w.data.rain);
           p.risk = mm >= 40 ? "alto" : (mm >= 10 ? "moderado" : "vigilancia");
         });
