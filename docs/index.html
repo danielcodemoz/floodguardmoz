@@ -179,6 +179,20 @@
   @media(max-width:600px){.alert-actions button{ flex:1 1 100%; }.hero h1{overflow-wrap:anywhere;}}
   @media(prefers-reduced-motion:reduce){ *{animation:none!important;transition:none!important} }
 </style>
+<style>
+.lab-tools{display:flex;align-items:center;gap:.65rem;flex-wrap:wrap;padding:.8rem 1rem;margin:1rem 0;border:1px solid var(--line);border-radius:14px;background:color-mix(in srgb,var(--accent) 7%,var(--card,var(--panel)));font-variant-numeric:tabular-nums}
+.lab-tools>*{min-width:0;max-width:100%}
+.lab-tools :is(button,select,input){background:var(--card,var(--panel));border:1px solid color-mix(in srgb,currentColor 21%,transparent);color:var(--text);min-height:40px;padding:.5rem .75rem;border-radius:10px;font:inherit;font-size:.88rem}
+.lab-tools button{cursor:pointer;font-weight:600}
+.lab-tools button:is(:hover,[aria-pressed=true]){color:var(--accent);border-color:currentColor;background:var(--accent-dim)}
+.lab-tools small{color:var(--muted)}
+.lab-tools strong{margin-right:auto}
+main :is(input,select,button,textarea):focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+main :is(.panel,.card){min-width:0}
+@media(max-width:520px){.lab-tools{padding:.65rem;gap:.5rem}.lab-tools strong{flex-basis:100%}}
+@media(prefers-reduced-motion:reduce){main *,main *:before{transition:none!important}}
+.regions select{flex:auto}.regions small{flex-basis:100%}.alerts li:is(.P1,.P2,.P3){border-inline-start:4px solid var(--accent)}.alerts li.P1{border-inline-start-color:#ed5968}.alerts li.P2{border-inline-start-color:#df9829}
+</style>
 </head>
 <body>
   <div id="day-sky" aria-hidden="true"><div class="cloud c1"></div><div class="cloud c2"></div><div class="cloud c3"></div></div>
@@ -271,7 +285,13 @@
           </div>
         </form>
         <h2 style="margin-top:18px">Alertas</h2>
-        <ul class="alerts" id="alertList"></ul>
+        <div class="lab-tools regions">
+            <strong id="regionCount" role="status"></strong>
+            <select id="region" aria-label="Província"><option value="">Todas as províncias</option></select>
+            <select id="priority" aria-label="Prioridade"><option value="">Todas as prioridades</option><option>P1</option><option>P2</option><option>P3</option></select>
+            <small>Os filtros aplicam-se só à lista de alertas de demonstração.</small>
+          </div>
+          <ul class="alerts" id="alertList"></ul>
       </div>
     </section>
   </main>
@@ -394,14 +414,22 @@
         if (prev) sel.value = prev;
       }
 
+      var region = document.getElementById("region");
+      var priority = document.getElementById("priority");
+      SEED_PROV.forEach(p => region.add(new Option(p.name,p.name)));
+      region.onchange = priority.onchange = renderAlerts;
       function renderAlerts() {
+        var filtered = state.alerts.filter(a => (!region.value || region.value === a.province)
+          && (!priority.value || priority.value === a.level));
+        document.getElementById("regionCount").textContent = filtered.length + " de " + state.alerts.length + " alertas";
         var ul = document.getElementById("alertList");
         ul.innerHTML = "";
         if (!state.alerts.length) {
           ul.innerHTML = '<li class="empty">Sem alertas. Adiciona o primeiro acima.</li>';
           return;
         }
-        state.alerts.forEach(function (a) {
+        if (!filtered.length) ul.innerHTML = '<li class="empty">Sem alertas para estes filtros.</li>';
+        filtered.forEach(function (a) {
           var li = document.createElement("li");
           li.className = a.level;
           var cls = a.level === "P1" ? "crit" : (a.level === "P2" ? "warn" : "");
