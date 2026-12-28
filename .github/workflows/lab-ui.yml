@@ -1,0 +1,54 @@
+name: Lab UI
+on:
+  pull_request:
+    paths:
+      - 'docs/index.html'
+      - '.github/workflows/lab-ui.yml'
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Exercise the lab offline at two widths
+        shell: bash
+        run: |
+          set -eu
+          node <<'NODE'
+          const fs = require('node:fs');
+          const source = fs.readFileSync('docs/index.html', 'utf8');
+          const script = `
+          <script>
+          window.addEventListener('load',async()=>{
+            const q=s=>document.querySelector(s), all=s=>[...document.querySelectorAll(s)];
+            const click=s=>q(s).click(), wait=ms=>new Promise(r=>setTimeout(r,ms));
+            const set=(s,v)=>{
+              const el=q(s);
+              el.value=v;
+              for(const t of ['input','change'])el.dispatchEvent(new Event(t,{bubbles:true}));
+            };
+            const ok=v=>{if(!v)throw Error('Unexpected result')};
+            await wait(600);
+            ok(document.documentElement.scrollWidth<=innerWidth+1);
+            set('#region','Gaza');
+            set('#priority','P1');
+            ok(all('#alertList li.P1').length===1);
+            set('#priority','P3');
+            ok(q('#alertList .empty'));
+            ok(q('#kAlerts').textContent==='4')
+            document.documentElement.dataset.labTest='passed';
+          });
+          </script>`;
+          fs.writeFileSync('lab-ui-test.html',source.replace(/<\/body>/i,()=>script+'</body>'));
+          NODE
+          for width in 360 1280; do
+            timeout 65s google-chrome --headless --disable-extensions --no-first-run \
+              --user-data-dir="$(mktemp -d)" --host-resolver-rules="MAP * ~NOTFOUND" \
+              --window-size="$width,850" --virtual-time-budget=18000 --dump-dom \
+              "file://$PWD/lab-ui-test.html" > "$RUNNER_TEMP/ui-$width.html"
+            grep -q '<html [^>]*data-lab-test="passed"' "$RUNNER_TEMP/ui-$width.html"
+          done
