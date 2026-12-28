@@ -193,6 +193,13 @@ main :is(.panel,.card){min-width:0}
 @media(prefers-reduced-motion:reduce){main *,main *:before{transition:none!important}}
 .regions select{flex:auto}.regions small{flex-basis:100%}.alerts li:is(.P1,.P2,.P3){border-inline-start:4px solid var(--accent)}.alerts li.P1{border-inline-start-color:#ed5968}.alerts li.P2{border-inline-start-color:#df9829}
 </style>
+<style>
+
+.panel{box-shadow:0 7px 30px #032f4a0c;border-radius:16px}.sceneCard{background:radial-gradient(ellipse at 100% 0,#3296ce29,transparent 68%),var(--panel)}.kpi{font-variant-numeric:tabular-nums;border-top:3px solid #218b98}.kpi:first-child{border-color:#d99136}#alertList li{margin-bottom:8px;border-radius:9px;padding:14px;background:var(--bg)}#alertList li.P1{border-left:4px solid #de5963}#alertList li.P2{border-left:4px solid #d18a1c}.hero h1{letter-spacing:-.036em;text-wrap:balance}#priority,#region{min-height:42px}
+:is(button,a,input,textarea,select,summary):focus-visible{outline:3px solid var(--accent,#2888c9);outline-offset:3px}
+@media(pointer:coarse){button:not(.cell){min-height:40px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}button,a,input{transition:none!important}}
+</style>
 </head>
 <body>
   <div id="day-sky" aria-hidden="true"><div class="cloud c1"></div><div class="cloud c2"></div><div class="cloud c3"></div></div>
