@@ -200,6 +200,41 @@ main :is(.panel,.card){min-width:0}
 @media(pointer:coarse){button:not(.cell){min-height:40px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}button,a,input{transition:none!important}}
 </style>
+<style>
+#storageWarning{padding:12px;border:2px solid currentColor}#wxSummary{line-height:1.5}#alertList li{overflow-wrap:anywhere}#alertList button{min-height:38px}main select{max-width:100%}
+</style>
+<style>
+/* Compact workspace, with the main controls above the fold. */
+html[data-theme="light"]{--accent:#116485;--muted:#4b5e70;--line:#d8e0e8}
+html[data-theme="dark"]{--muted:#b3c3d6;--line:#354255}
+body{font-variant-numeric:tabular-nums}
+body main h1{font-size:clamp(1.78rem,3.6vw,2.95rem);line-height:1.1;letter-spacing:-.044em;margin:0 0 .45rem;text-wrap:balance;color:var(--text)}
+body main .lead{font-size:1rem;line-height:1.52;max-width:70ch;margin-bottom:1.2rem}
+body header{padding-block:.75rem}
+body main :is(input,select,textarea){accent-color:var(--accent)}
+body :is(a,button,input,select,textarea,summary):focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+body main .lab-tools{border-radius:10px;padding:.65rem .85rem;gap:.6rem}
+main button:not(:disabled),summary{cursor:pointer}
+main button:disabled{cursor:default}
+main :is(.card,.panel){box-shadow:0 2px 5px #0a20350a;overflow-wrap:anywhere}
+@media(max-width:600px){
+ body main .lead{font-size:.94rem}
+ body main :is(input:not([type=checkbox],[type=radio],[type=range]),select,textarea){font-size:16px}
+ body main .lab-tools{align-items:stretch}
+ body main .lab-tools :is(input:not([type=checkbox]),select){flex:1 1 9rem}
+ body main .lab-tools button,body main .btn{min-height:42px}
+ .header-right>.muted{display:none}
+}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{transition-duration:0s!important;animation-duration:0s!important;scroll-behavior:auto!important}}
+button#retryWx::before{content:"";display:inline-block;vertical-align:-.16em;margin-right:.45em;width:1.1em;height:1.1em;background:currentColor;mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M20%2010a8%208%200%201%200-1%207M20%204v6h-6%22%2F%3E%3C%2Fsvg%3E") center/contain no-repeat}
+
+
+
+
+
+button#saveBtn::before{content:"";display:inline-block;vertical-align:-.16em;margin-right:.45em;width:1.1em;height:1.1em;background:currentColor;mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M4%203h13l4%204v14H4zM8%203v6h8V3M8%2021v-7h9v7%22%2F%3E%3C%2Fsvg%3E") center/contain no-repeat}
+
+</style>
 </head>
 <body>
   <div id="day-sky" aria-hidden="true"><div class="cloud c1"></div><div class="cloud c2"></div><div class="cloud c3"></div></div>
@@ -215,8 +250,8 @@ main :is(.panel,.card){min-width:0}
   <main class="wrap layer">
     <section class="hero">
       <div class="panel">
-        <p class="status" id="opStatus"><span class="dot bg-crit"></span>ESTADO OPERACIONAL · DADOS DE DEMONSTRAÇÃO</p>
-        <h1>Cockpit de cheias e ciclones — Moçambique</h1>
+        <p class="status" id="opStatus"><span class="dot bg-crit"></span>SIMULAÇÃO · DADOS DE DEMONSTRAÇÃO</p>
+        <h1>Cheias e ciclones em Moçambique</h1>
         <p class="sub">Síntese humanitária para corredores de risco nas províncias de Maputo, Gaza, Sofala, Zambézia e Nampula. Alertas editáveis neste browser — não substituem INAM ou INGD.</p>
         <p class="status" id="updated"></p>
       </div>
@@ -240,7 +275,7 @@ main :is(.panel,.card){min-width:0}
           <button type="button" class="ghost" id="suggestRisk">Simular risco pela chuva actual</button>
           <button type="button" class="ghost" id="retryWx">Actualizar meteorologia</button>
         </div>
-        <p id="wxSummary" class="note" role="status" aria-live="polite"></p>
+        <p id="wxSummary" role="status" class="note" role="status" aria-live="polite"></p>
         <div class="table-scroll" tabindex="0" role="region" aria-label="Tabela de províncias, deslocamento horizontal">
         <table>
           <thead>
@@ -342,7 +377,20 @@ main :is(.panel,.card){min-width:0}
         } catch (e) { return seed(); }
       }
       var state = load();
-      function save() { localStorage.setItem(KEY, JSON.stringify(state)); }
+      function save() {
+        let warning = document.getElementById("storageWarning");
+        try {
+          localStorage.setItem(KEY, JSON.stringify(state));
+          warning?.remove();
+        } catch {
+          if (warning) return;
+          warning = document.createElement("p");
+          warning.id = "storageWarning";
+          warning.setAttribute("role","alert");
+          warning.textContent = "Não foi possível guardar neste navegador. As mudanças podem perder-se ao fechar a página.";
+          document.querySelector("main").prepend(warning);
+        }
+      }
 
       var TYPE_LABEL = { cheia: "CHEIA", ciclone: "CICLONE", vento: "VENTO", energia: "ENERGIA" };
       var RISK_LABEL = { alto: "Alto", moderado: "Moderado", vigilancia: "Vigilância" };
@@ -678,15 +726,16 @@ main :is(.panel,.card){min-width:0}
             : { loading: false, error: true, data: null };
         }).then(function () {
           clearTimeout(timer);
-          render();
+          renderProvinces();
+          updateWeatherSummary();
         });
       }
       function updateWeatherSummary() {
         var current = state.provinces.filter(function(p){var w=wx[p.id];return w && !w.loading && !w.error && !w.fromCache && w.data;}).length;
         var stored = state.provinces.filter(function(p){return wx[p.id] && wx[p.id].fromCache;}).length;
         var pending = state.provinces.filter(function(p){return !wx[p.id] || wx[p.id].loading;}).length;
-        document.getElementById("wxSummary").textContent = current + " fontes actuais · " + stored + " em cache · " + pending + " a carregar. Simulação apenas com chuva actual; nunca é um alerta oficial.";
-        document.getElementById("suggestRisk").disabled = current === 0;
+        document.getElementById("wxSummary").textContent = current + " actualizadas · " + stored + " em cache · " + pending + " a carregar · " + (state.provinces.length-current-stored-pending) + " indisponíveis. Simulação com a previsão de chuva do dia. Sem valor de alerta oficial.";
+        document.getElementById("suggestRisk").disabled = !current || pending > 0;
         document.getElementById("retryWx").disabled = pending > 0;
       }
       function loadWeather() {
